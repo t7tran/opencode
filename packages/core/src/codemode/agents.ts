@@ -3,6 +3,7 @@ export * as CodeModeAgents from "./agents.js"
 import { Extension, Host } from "@opencode/codemode"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { isRecord } from "@opencode/util/record"
+import { BRAND_SLUG } from "@opencode/util/fork/brand" // fork_change - renamed tool namespace
 import {
   Context,
   Effect,
@@ -214,13 +215,13 @@ Scripts you run with \`execute\` also have these globals:
 
 For speed, put scouting, per-item pipelining (\`Promise.all(items.map(async (item) => { const a = await ...; const b = a.flagged ? await ... : null; return ... }))\`), and writing final files in ONE \`execute\` call instead of bouncing intermediate results back to the main session between turns. Read small shared files once in the script and include them in prompts instead of having every worker re-read them. \`model\` is \`"providerID/modelID"\` or \`"providerID/modelID#variant"\` (for example a \`#low\` variant for mechanical stages); omit it to inherit. Look ids and variants up with \`tools.opencode.models\`. After any usage/rate limit, no more calls start.
 
-Each \`agent()\` or \`agent.start()\` worker is a full subagent run. Start agents only when the user asks for parallel agents, multi-agent work or a workflow; otherwise describe what a script would do and ask. Load the \`codemode-agents\` skill only if you need advanced multi-stage patterns.`
+Each \`agent()\` or \`agent.start()\` worker is a full subagent run. Start agents only when the user asks for parallel agents, multi-agent work or a workflow; otherwise describe what a script would do and ask. Load the \`codemode-agents\` skill only if you need advanced multi-stage patterns.`.replaceAll("tools.opencode.", `tools.${BRAND_SLUG}.`) // fork_change - renamed tool namespace
 
 // prettier-ignore
 const llmOnlyGuide = `## llm() in Code Mode
 
 Scripts you run with \`execute\` also have this global:
-- \`await llm(prompt, { schema?, system?, model?, label?, retries? })\` makes one fast model call with no tools and no history (defaults to the model's low variant; pass \`model: "providerID/modelID#variant"\` to pick another, see \`tools.opencode.models\`). Use it whenever the script already has the text to classify, extract, summarize or verify. After any usage/rate limit, no more calls start.`
+- \`await llm(prompt, { schema?, system?, model?, label?, retries? })\` makes one fast model call with no tools and no history (defaults to the model's low variant; pass \`model: "providerID/modelID#variant"\` to pick another, see \`tools.opencode.models\`). Use it whenever the script already has the text to classify, extract, summarize or verify. After any usage/rate limit, no more calls start.`.replaceAll("tools.opencode.", `tools.${BRAND_SLUG}.`) // fork_change - renamed tool namespace
 
 const instructionsKey = Instructions.Key.make("core/codemode-agents")
 const instructionsCodec = Schema.toCodecJson(Schema.String)

@@ -934,8 +934,10 @@ describe("Code Mode opencode:// fetch", () => {
     expect(asked).toEqual([
       expect.objectContaining({
         action: "shell",
-        resources: [`opencode api post /api/session/${context.sessionID}/prompt`],
-        save: ["opencode *"],
+        // fork_change start
+        resources: [`genixcode-cli api post /api/session/${context.sessionID}/prompt`],
+        save: ["genixcode-cli *"],
+        // fork_change end
       }),
     ])
     const denied = permissionService({

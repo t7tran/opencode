@@ -21,6 +21,7 @@ import {
   type ToWorker,
   type UpdateMode,
 } from "./wire.js"
+import { PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change - renamed product
 
 /** How long a start whose connection was lost waits for the worker to come back before it is reported unknown. */
 const START_GRACE = "15 seconds"
@@ -36,7 +37,7 @@ export const describeRefusal = (refusal: Refusal) => {
   switch (refusal.type) {
     case "protocol-mismatch":
       return `worker speaks protocol ${refusal.worker}, this server needs ${refusal.server}; ${
-        refusal.worker < refusal.server ? "update opencode-worker on that machine" : "update OpenCode on this server"
+        refusal.worker < refusal.server ? "update opencode-worker on that machine" : `update ${PRODUCT_NAME} on this server` // fork_change - renamed product
       }`
     case "protocol-error":
       return "worker sent a first message this server can't read; update opencode-worker on that machine"

@@ -26,6 +26,8 @@ import {
 import { createPanelMotion, guardClosingFocus, panelOpacity, setPanelResizing } from "@/shell/panel-motion"
 import { createSidebarPeek } from "@/shell/sidebar-peek"
 import { windowDragEnabled } from "@/session/header/drag-area"
+import { PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change
+import { forkTipsEnabled } from "@/fork/policy" // fork_change
 
 type SidebarPose = { closed: number; peek: number | undefined }
 
@@ -93,7 +95,7 @@ function SettingsWindowShell(props: ParentProps) {
         "--shell-bottom-inset": "8px",
       }}
     >
-      <Title>{`${language.t("sidebar.settings")} · OpenCode`}</Title>
+      <Title>{`${language.t("sidebar.settings")} · ${PRODUCT_NAME /* fork_change */}`}</Title>
       <Show when={customTitlebar()}>
         <header
           data-slot="settings-window-titlebar"
@@ -137,7 +139,7 @@ function MainShell(props: ParentProps) {
   const dialog = useDialog()
   const mobile = createMediaQuery("(max-width: 767px)")
 
-  createTipToasts()
+  if (forkTipsEnabled()) createTipToasts() // fork_change - upstream's tips advertise its own products; see @/fork/policy
 
   useDeepLinks()
 

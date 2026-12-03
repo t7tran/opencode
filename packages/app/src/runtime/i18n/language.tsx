@@ -34,6 +34,7 @@ import {
   type LanguageEffect,
   type LanguageEvent,
 } from "@/runtime/i18n/machine"
+import { rebrandDict } from "@opencode/util/fork/brand" // fork_change
 
 export type Locale = DesktopNativeLocale
 
@@ -105,13 +106,18 @@ const StoredLocaleSchema = Schema.Struct({
 
 const INTL = DESKTOP_NATIVE_LOCALE_TAGS
 
-const base: Dictionary = { ...en, ...dict }
+// fork_change start - this fork ships as GenixCode, not OpenCode. The rename is
+// applied to translated copy at this seam rather than by editing ~65 locale
+// files per package; see packages/util/src/fork/brand.ts. Only dictionary
+// *values* are rewritten — keys are identifiers like `dialog.provider.opencode.note`.
+const base: Dictionary = rebrandDict({ ...en, ...dict })
+// fork_change end
 
 const dicts = new Map<Locale, Dictionary>([["en", base]])
 
 const merge = (app: Promise<Source>, ui: Promise<Source>) =>
   // SAFETY: a locale module exports a flat string map for the keys of the English dictionaries (`language.test.ts`).
-  Promise.all([app, ui]).then(([a, b]) => ({ ...base, ...a.dict, ...b.dict }) as Dictionary)
+  Promise.all([app, ui]).then(([a, b]) => ({ ...base, ...rebrandDict({ ...a.dict, ...b.dict }) }) as Dictionary) // fork_change
 
 const loaders: Record<Exclude<Locale, "en">, () => Promise<Dictionary>> = {
   zh: () => merge(import("@/runtime/i18n/zh"), import("@opencode/ui/i18n/zh")),

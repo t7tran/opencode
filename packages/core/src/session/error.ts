@@ -102,6 +102,7 @@ export class ShellStartError extends Schema.TaggedError<ShellStartError>()("Sess
 
 export class SkillNotFoundError extends Schema.TaggedError<SkillNotFoundError>()("Session.SkillNotFoundError", {
   skill: Skill.ID,
+  denied: Schema.optional(Schema.Boolean), // fork_change
 }) {}
 
 export class ClosedError extends Schema.TaggedError<ClosedError>()("Session.ClosedError", {

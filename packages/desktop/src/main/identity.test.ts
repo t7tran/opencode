@@ -1,43 +1,46 @@
 import { expect, test } from "bun:test"
 import { isCollidingDevShortcut, resolveIdentity } from "./identity"
+import { APP_ID_BASE, appId, productName } from "@opencode/util/fork/brand" // fork_change - Genix identity
 
+// fork_change start - Genix identity; see identity.ts
 test.each([
   {
     channel: "dev",
     packaged: true,
-    appName: "OpenCode Dev",
-    appID: "ai.opencode.desktop.dev",
-    appUserModelID: "ai.opencode.desktop.dev",
+    appName: productName("dev"),
+    appID: appId("dev"),
+    appUserModelID: appId("dev"),
   },
   {
     channel: "beta",
     packaged: true,
-    appName: "OpenCode Beta",
-    appID: "ai.opencode.desktop.beta",
-    appUserModelID: "ai.opencode.desktop.beta",
+    appName: productName("beta"),
+    appID: appId("beta"),
+    appUserModelID: appId("beta"),
   },
   {
     channel: "prod",
     packaged: true,
-    appName: "OpenCode",
-    appID: "ai.opencode.desktop",
-    appUserModelID: "ai.opencode.desktop",
+    appName: productName("prod"),
+    appID: appId("prod"),
+    appUserModelID: appId("prod"),
   },
   {
     channel: "local",
     packaged: false,
-    appName: "OpenCode Dev",
-    appID: "ai.opencode.desktop.dev",
-    appUserModelID: "ai.opencode.desktop.local",
+    appName: productName("dev"),
+    appID: appId("dev"),
+    appUserModelID: `${APP_ID_BASE}.local`,
   },
   {
     channel: "dev",
     packaged: false,
-    appName: "OpenCode Dev",
-    appID: "ai.opencode.desktop.dev",
-    appUserModelID: "ai.opencode.desktop.local",
+    appName: productName("dev"),
+    appID: appId("dev"),
+    appUserModelID: `${APP_ID_BASE}.local`,
   },
 ] as const)(
+// fork_change end
   "identity for $channel (packaged=$packaged) isolates unpackaged AUMID from installed channels",
   ({ channel, packaged, appName, appID, appUserModelID }) => {
     expect(resolveIdentity(channel, packaged)).toEqual({ appName, appID, appUserModelID })

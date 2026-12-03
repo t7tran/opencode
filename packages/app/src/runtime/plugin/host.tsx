@@ -82,6 +82,7 @@ import {
 } from "./instance-machine"
 import { createStartupGate } from "./startup"
 import { createSessionStore, whenLoaded } from "./stores"
+import { rebrandDict } from "@opencode/util/fork/brand" // fork_change - plugin catalogs are copy too, like language.tsx
 
 type Contribution = { key: string; registry: string; plugin: string; value: Accessor<unknown> }
 
@@ -1090,7 +1091,7 @@ async function loadMessages(catalog: BuiltinCatalog | undefined, locale: string)
   const english = catalog?.en ?? {}
   const source = catalog?.[locale]
 
-  if (!source || locale === "en") return english
+  if (!source || locale === "en") return rebrandDict(english) // fork_change
 
   const loaded =
     // SAFETY: a catalog entry is either inline messages or the loader of a locale module, as `BuiltinCatalog` types it.
@@ -1102,5 +1103,5 @@ async function loadMessages(catalog: BuiltinCatalog | undefined, locale: string)
         )
       : source
 
-  return { ...english, ...loaded }
+  return rebrandDict({ ...english, ...loaded }) // fork_change
 }

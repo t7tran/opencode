@@ -15,13 +15,12 @@ diagnostics plus the context needed to reproduce and resolve it.
 1. Check that it is a bug. Read the documentation page for the area at
    <https://opencode.ai/docs/>. If OpenCode works as documented, tell the user
    instead of filing an issue.
-2. Search for an existing issue with
-   `gh issue list --repo anomalyco/opencode --state all --search "<keywords>"`.
+2. Confirm with the user which GitHub repository tracks issues for their build;
+   don't assume the project in the current directory. Search it for an existing
+   issue with `gh issue list --repo <owner/name> --state all --search "<keywords>"`.
    If one matches, give the user its URL and offer to add their details there
    instead of opening a new one.
-3. Collect the standard diagnostics below. Compare the opencode version with the
-   latest release (`gh release view --repo anomalyco/opencode --json tagName`).
-   If the user is behind, ask them to update and check whether it still happens.
+3. Collect the standard diagnostics below.
 4. Ask only for missing details that are necessary to reproduce or understand
    impact.
 5. Draft the issue in the standard format below.
@@ -39,9 +38,9 @@ that the user says differ, for example when the bug is in another install.
 
 Collect these values when possible:
 
-- opencode version: run `opencode --version`.
-- Client: the TUI, the desktop app, `opencode run`, the web app, or a server
-  started with `opencode serve`.
+- opencode version: run `genixcode-cli --version`.
+- Client: the TUI, the desktop app, `genixcode-cli run`, the web app, or a server
+  started with `genixcode-cli serve`.
 - Model and provider: the provider and model ID in use when the problem
   happened, if the problem involves a model.
 - Operating system: run `uname -a` on Unix-like systems, or `ver` on Windows.
@@ -51,9 +50,9 @@ Collect these values when possible:
   Windows when relevant.
 - Install/channel context: include whether this appears to be local, dev, beta,
   or release if the version output or environment reveals it.
-- Active plugins: the snapshot lists plugins from opencode config only. Also
-  check `plugins` in `~/.config/opencode/cli.json` for terminal plugins, and
-  local plugin files under `.opencode/plugin/` or `.opencode/plugins/`. Record
+- Active plugins: the snapshot lists plugins from GenixCode config only. Also
+  check `plugins` in `~/.config/genixcode/cli.json` for terminal plugins, and
+  local plugin files under `.genixcode/plugin/` or `.genixcode/plugins/`. Record
   plugin names and versions, and note if plugin status could not be determined.
 
 If a diagnostic command fails, include `Unavailable` with the reason instead of
@@ -140,7 +139,7 @@ Examples: `tui: skills dialog crashes outside location provider`,
 Use GitHub CLI from the repository checkout when available:
 
 ```sh
-gh issue create --title "<title>" --body-file <file>
+gh issue create --repo <owner/name> --title "<title>" --body-file <file>
 ```
 
 Write the body to a temporary markdown file first so quoting, newlines, logs,

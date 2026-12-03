@@ -12,6 +12,7 @@ import { Environment } from "../environment/index.js"
 import { Flag } from "../flag.js"
 import { Global } from "@opencode/util/global"
 import os from "os"
+import { BRAND_SLUG, PRODUCT_NAME, rebrand } from "@opencode/util/fork/brand" // fork_change - renamed built-in skill
 import opencodeContent from "./skill/opencode.md" with { type: "text" }
 import reportContent from "./skill/report.md" with { type: "text" }
 import apiContent from "./skill/opencode-api.md" with { type: "text" }
@@ -23,7 +24,7 @@ export const ReportContent = reportContent
 export const OpencodeDescription =
   "Use this skill for any question about OpenCode itself, including how OpenCode works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the OpenCode SDK, clients, server, or API, and contributing to the OpenCode codebase. Also use it for OpenCode agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app."
 const REPORT_DESCRIPTION =
-  "Use when the user wants to report an opencode issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI."
+  `Use when the user wants to report a ${PRODUCT_NAME} issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI.` // fork_change - renamed product
 
 export const Plugin = define({
   id: "opencode.skill",
@@ -37,10 +38,12 @@ export const Plugin = define({
     yield* skills.transform((editor) => {
       editor.add(
         Skill.Info.make({
-          id: Skill.ID.make("opencode"),
-          name: Skill.Name.make("OpenCode"),
-          description: OpencodeDescription,
-          path: AbsolutePath.make("skill://opencode/SKILL.md"),
+          // fork_change start - renamed built-in skill, so the picker shows GenixCode / @genixcode
+          id: Skill.ID.make(BRAND_SLUG),
+          name: Skill.Name.make(PRODUCT_NAME),
+          description: rebrand(OpencodeDescription),
+          path: AbsolutePath.make(`skill://${BRAND_SLUG}/SKILL.md`),
+          // fork_change end
           // With opencode:// fetch, its API section points there instead of the `opencode api` command.
           content: api
             ? OpencodeContent.replace(/## \[API\][^]*?(?=## \[Client\])/, `${apiContent}\n`)

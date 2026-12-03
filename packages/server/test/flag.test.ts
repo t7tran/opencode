@@ -16,7 +16,7 @@ const request = (input: { channel: "dev" | "latest"; overrides?: string; project
     yield* Effect.promise(() => fs.mkdir(global))
     yield* Effect.promise(() => fs.mkdir(project))
     if (input.project)
-      yield* Effect.promise(() => Bun.write(path.join(project, "opencode.json"), JSON.stringify(input.project)))
+      yield* Effect.promise(() => Bun.write(path.join(project, "genixcode.json"), JSON.stringify(input.project))) // fork_change
     const handler = yield* ServerFetch.make({
       app: { channel: input.channel, version: "test" },
       database: { path: ":memory:" },

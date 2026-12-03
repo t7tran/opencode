@@ -79,6 +79,7 @@ import { WorkspaceHeader } from "./picker-header"
 import "@/settings/settings.css"
 import "@/shell/commands/dialog.css"
 import "./select-dialog.css"
+import { forkProviderLocked } from "@/fork/policy" // fork_change
 
 const MobilePanelDrawer = lazy(async () => {
   const { MobilePanelDrawer } = await import("@/shell/mobile-panel-drawer")
@@ -355,7 +356,7 @@ export function ModelSelectorDrawer(props: {
       onManage={manage}
       model={props.model}
       provider={props.provider}
-      onConnect={connect}
+      onConnect={forkProviderLocked() ? undefined : connect /* fork_change - the lock rejects every id but the locked one */}
       chatgptPlan={chatgptPlan()}
       onClose={() => props.onClose?.()}
     />
@@ -1253,19 +1254,23 @@ export function DialogSelectModel(props: { provider?: string; model?: ModelState
             placeholder={language.t("dialog.model.search.placeholder")}
             trailing={
               <>
-                <Tooltip
-                  placement="top"
-                  gutter={4}
-                  value={language.t("command.provider.connect")}
-                  ignoreSafeArea={false}
-                >
-                  <IconButton
-                    variant="ghost-muted"
-                    icon={<Icon name="plus" />}
-                    aria-label={language.t("command.provider.connect")}
-                    onClick={connect}
-                  />
-                </Tooltip>
+                {/* fork_change start - no custom providers: the lock rejects every id but the locked one */}
+                <Show when={!forkProviderLocked()}>
+                  <Tooltip
+                    placement="top"
+                    gutter={4}
+                    value={language.t("command.provider.connect")}
+                    ignoreSafeArea={false}
+                  >
+                    <IconButton
+                      variant="ghost-muted"
+                      icon={<Icon name="plus" />}
+                      aria-label={language.t("command.provider.connect")}
+                      onClick={connect}
+                    />
+                  </Tooltip>
+                </Show>
+                {/* fork_change end */}
                 <Tooltip placement="top" gutter={4} value={language.t("dialog.model.manage")} ignoreSafeArea={false}>
                   <IconButton
                     variant="ghost-muted"

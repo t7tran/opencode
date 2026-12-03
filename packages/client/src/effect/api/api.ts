@@ -54,7 +54,7 @@ export type ServerInfoOutput = {
   readonly pid: number
   readonly hostname?: string | undefined
   readonly urls: ReadonlyArray<string>
-  readonly paths: { readonly tmp: string }
+  readonly paths: { readonly tmp: string; readonly home?: string | undefined }
   readonly capabilities?: { readonly persistentPty?: boolean | undefined } | undefined
 }
 export type ServerInfoOperation<E = never> = () => Effect.Effect<ServerInfoOutput, E>
@@ -1789,9 +1789,14 @@ export type McpResourceCatalogOperation<E = never> = (
   input?: McpResourceCatalogInput,
 ) => Effect.Effect<McpResourceCatalogOutput, E>
 
+export type McpToolCatalogInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+export type McpToolCatalogOutput = { readonly location: Location.PublicRef; readonly data: ReadonlyArray<Mcp.ToolInfo> }
+export type McpToolCatalogOperation<E = never> = (input?: McpToolCatalogInput) => Effect.Effect<McpToolCatalogOutput, E>
+
 export interface McpApi<E = never> {
   readonly list: McpListOperation<E>
   readonly resource: { readonly catalog: McpResourceCatalogOperation<E> }
+  readonly tool: { readonly catalog: McpToolCatalogOperation<E> }
 
   /** @deprecated Use `client.experimental.mcp.add`. Removed in the next minor. */
   readonly add: ExperimentalMcpAddOperation<E>

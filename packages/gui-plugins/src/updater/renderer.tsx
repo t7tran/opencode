@@ -21,6 +21,7 @@ import {
   type WhatsNewEvent,
 } from "./whats-new-machine"
 import type definition from "./index"
+import { forkReleaseNotesEnabled } from "./fork-policy" // fork_change
 
 const setup: Plugin.Setup<typeof definition> = (ctx) => {
   whatsNew(ctx)
@@ -136,7 +137,7 @@ function whatsNew(ctx: SetupContext<typeof definition>) {
   const start = initWhatsNew({
     version: ctx.app.version,
     previousVersion: seen.value.version,
-    enabled: ctx.stores.releaseNotes.value.enabled,
+    enabled: ctx.stores.releaseNotes.value.enabled && forkReleaseNotesEnabled(), // fork_change - no upstream changelog; see ./fork-policy.ts
   })
 
   let whatsNewState = start.state

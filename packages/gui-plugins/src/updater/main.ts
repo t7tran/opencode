@@ -8,6 +8,7 @@ import { Updater } from "@opencode/plugin/gui/updater"
 import { UpdaterPreferences } from "./contract"
 import { logContext } from "./log"
 import { make } from "./machine"
+import { forkUpdaterEnabled } from "./fork-policy" // fork_change
 
 const setup: Plugin.MainSetup = async (ctx) => {
   const builtin = builtinMainContext(ctx)
@@ -15,7 +16,7 @@ const setup: Plugin.MainSetup = async (ctx) => {
   const lifecycle = builtin.lifecycle
   // electron-updater reads its feed from app-update.yml. Distro packages that update the app themselves (such as the
   // AUR's opencode-desktop-bin) delete it, and every check would then fail.
-  const enabled = build.packaged && existsSync(join(process.resourcesPath, "app-update.yml"))
+  const enabled = build.packaged && existsSync(join(process.resourcesPath, "app-update.yml")) && forkUpdaterEnabled() // fork_change - no update feed; see ./fork-policy.ts
   // Holds no resources, so it needs no cleanup.
   const context = logContext(ctx.log.write)
   const runPromise = Effect.runPromiseWith(context)

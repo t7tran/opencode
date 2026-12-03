@@ -3,9 +3,10 @@ import { Command, SettingsPage, type Plugin } from "@opencode/plugin/gui"
 import { onIdle } from "@opencode/plugin/gui/builtin"
 import { Pairing } from "./contract"
 import type definition from "./index"
+import { forkPairingEnabled } from "./fork-policy" // fork_change
 
 const setup: Plugin.Setup<typeof definition> = (ctx) => {
-  if (!ctx.desktop) return
+  if (!ctx.desktop || !forkPairingEnabled()) return // fork_change - pairing needs the public tunnel; see ./fork-policy.ts
   const layout = ctx.layout
   const servers = ctx.servers
   const pairing = ctx.use(Pairing)

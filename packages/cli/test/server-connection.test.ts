@@ -129,28 +129,28 @@ test("global --server and --standalone flags parse in any position for server-co
 
   const url = "http://127.0.0.1:43210"
   const serverCases: ReadonlyArray<readonly [ReadonlyArray<string>, string]> = [
-    [["--server", url, "session", "list"], "opencode session list"],
-    [["session", "--server", url, "list"], "opencode session list"],
-    [["session", "list", "--server", url], "opencode session list"],
-    [["session", "--server", url, "delete", "ses_123"], "opencode session delete"],
-    [["--server", url, "plugin", "list"], "opencode plugin list"],
-    [["plugin", "--server", url, "list"], "opencode plugin list"],
-    [["plugin", "list", "--server", url], "opencode plugin list"],
-    [["plugin", "--server", url, "check"], "opencode plugin check"],
-    [["plugin", "--server", url, "update"], "opencode plugin update"],
-    [["--server", url, "mcp", "list"], "opencode mcp list"],
-    [["mcp", "--server", url, "list"], "opencode mcp list"],
-    [["mcp", "list", "--server", url], "opencode mcp list"],
-    [["mcp", "--server", url, "auth", "linear"], "opencode mcp auth"],
-    [["mcp", "--server", url, "logout", "linear"], "opencode mcp logout"],
-    [["auth", "--server", url, "list"], "opencode auth list"],
-    [["debug", "--server", url, "config"], "opencode debug config"],
-    [["debug", "--server", url, "agents"], "opencode debug agents"],
-    [["debug", "--server", url, "heap-dump"], "opencode debug heap-dump"],
-    [["--server", url, "models"], "opencode models"],
-    [["models", "--server", url], "opencode models"],
-    [["--server", url, "run", "hello"], "opencode run"],
-    [["run", "hello", "--server", url], "opencode run"],
+    [["--server", url, "session", "list"], "genixcode-cli session list"], // fork_change
+    [["session", "--server", url, "list"], "genixcode-cli session list"], // fork_change
+    [["session", "list", "--server", url], "genixcode-cli session list"], // fork_change
+    [["session", "--server", url, "delete", "ses_123"], "genixcode-cli session delete"], // fork_change
+    [["--server", url, "plugin", "list"], "genixcode-cli plugin list"], // fork_change
+    [["plugin", "--server", url, "list"], "genixcode-cli plugin list"], // fork_change
+    [["plugin", "list", "--server", url], "genixcode-cli plugin list"], // fork_change
+    [["plugin", "--server", url, "check"], "genixcode-cli plugin check"], // fork_change
+    [["plugin", "--server", url, "update"], "genixcode-cli plugin update"], // fork_change
+    [["--server", url, "mcp", "list"], "genixcode-cli mcp list"], // fork_change
+    [["mcp", "--server", url, "list"], "genixcode-cli mcp list"], // fork_change
+    [["mcp", "list", "--server", url], "genixcode-cli mcp list"], // fork_change
+    [["mcp", "--server", url, "auth", "linear"], "genixcode-cli mcp auth"], // fork_change
+    [["mcp", "--server", url, "logout", "linear"], "genixcode-cli mcp logout"], // fork_change
+    [["auth", "--server", url, "list"], "genixcode-cli auth list"], // fork_change
+    [["debug", "--server", url, "config"], "genixcode-cli debug config"], // fork_change
+    [["debug", "--server", url, "agents"], "genixcode-cli debug agents"], // fork_change
+    [["debug", "--server", url, "heap-dump"], "genixcode-cli debug heap-dump"], // fork_change
+    [["--server", url, "models"], "genixcode-cli models"], // fork_change
+    [["models", "--server", url], "genixcode-cli models"], // fork_change
+    [["--server", url, "run", "hello"], "genixcode-cli run"], // fork_change
+    [["run", "hello", "--server", url], "genixcode-cli run"], // fork_change
   ]
 
   for (const [args, expectedPath] of serverCases) {
@@ -161,7 +161,7 @@ test("global --server and --standalone flags parse in any position for server-co
 
   captured.length = 0
   await runArgs(["session", "--standalone", "list"])
-  expect(captured).toEqual([{ path: "opencode session list", server: undefined, standalone: true }])
+  expect(captured).toEqual([{ path: "genixcode-cli session list", server: undefined, standalone: true }]) // fork_change
 
   await expect(runArgs(["plugin", "add", "some-plugin", "--server", url])).rejects.toThrow()
   await expect(runArgs(["plugin", "remove", "some-plugin", "--server", url])).rejects.toThrow()
@@ -202,7 +202,7 @@ test("local config commands do not start or require a server", async () => {
     ])
     expect({ exitCode, stderr }).toEqual({ exitCode: 0, stderr: "" })
     expect(stdout).toContain('MCP server "demo" added')
-    const config = await Bun.file(path.join(root, "config", "opencode.json")).json()
+    const config = await Bun.file(path.join(root, "config", "genixcode.json")).json() // fork_change
     expect(config).toMatchObject({
       mcp: {
         servers: {
@@ -210,7 +210,7 @@ test("local config commands do not start or require a server", async () => {
         },
       },
     })
-    expect(await Bun.file(path.join(root, "state", "opencode", ServiceConfig.filename())).exists()).toBe(false)
+    expect(await Bun.file(path.join(root, "state", "genixcode", ServiceConfig.filename())).exists()).toBe(false) // fork_change
   } finally {
     await fs.rm(root, { recursive: true, force: true })
   }

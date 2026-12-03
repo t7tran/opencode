@@ -46,6 +46,7 @@ import { useSettingsCommand, useSettingsDialog } from "@/settings/command"
 import { TitlebarItems, useTitlebarItems } from "@/runtime/plugin/titlebar-items"
 import { createRouteTabSync } from "./route-sync"
 import { createAutoTabSections } from "./auto-tab-sections"
+import { forkSupportURL, openForkSupport } from "@/fork/policy" // fork_change
 import {
   INITIAL_MOBILE_TABS_STATE,
   selectMobileTabsOpen,
@@ -951,18 +952,22 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                         <Icon name="settings-gear" />
                                         {language.t("sidebar.settings")}
                                       </button>
-                                      <button
-                                        type="button"
-                                        data-action="mobile-tabs-help"
-                                        class="flex h-7 shrink-0 items-center gap-2 rounded-[6px] px-2 text-[13px] leading-4 text-v2-text-text-faint hover:bg-v2-background-bg-layer-02 focus-visible:-outline-offset-2"
-                                        onClick={() => {
-                                          closeMobileTabs()
-                                          platform.openExternal("https://opencode.ai/desktop-feedback")
-                                        }}
-                                      >
-                                        <Icon name="help" />
-                                        {language.t("sidebar.help")}
-                                      </button>
+                                      {/* fork_change start - no support destination in this build; see @/fork/policy */}
+                                      <Show when={forkSupportURL()}>
+                                        <button
+                                          type="button"
+                                          data-action="mobile-tabs-help"
+                                          class="flex h-7 shrink-0 items-center gap-2 rounded-[6px] px-2 text-[13px] leading-4 text-v2-text-text-faint hover:bg-v2-background-bg-layer-02 focus-visible:-outline-offset-2"
+                                          onClick={() => {
+                                            closeMobileTabs()
+                                            openForkSupport((url) => platform.openExternal(url))
+                                          }}
+                                        >
+                                          <Icon name="help" />
+                                          {language.t("sidebar.help")}
+                                        </button>
+                                      </Show>
+                                      {/* fork_change end */}
                                     </div>
                                   </div>
                                 </div>

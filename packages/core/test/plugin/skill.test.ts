@@ -49,10 +49,12 @@ describe("SkillPlugin.Plugin", () => {
 
       expect(skills).toContainEqual(
         expect.objectContaining({
-          id: "opencode",
-          name: "OpenCode",
-          path: "skill://opencode/SKILL.md",
-          description: expect.stringContaining("any question about OpenCode itself"),
+          // fork_change start - renamed built-in skill
+          id: "genixcode",
+          name: "GenixCode",
+          path: "skill://genixcode/SKILL.md",
+          description: expect.stringContaining("any question about GenixCode itself"),
+          // fork_change end
         }),
       )
       expect(skills).toContainEqual(
@@ -60,11 +62,15 @@ describe("SkillPlugin.Plugin", () => {
           id: "report",
           name: "Report",
           path: "skill://report/SKILL.md",
-          description: expect.stringContaining("opencode issue"),
+          description: expect.stringContaining("GenixCode issue"), // fork_change
         }),
       )
       expect(report?.content).toContain("- opencode version: 1.2.3")
       expect(report?.content).toContain("- install/channel: beta")
+      // fork_change start - the agent runs what the skill says, so it must name the fork's CLI and never upstream's tracker
+      expect(report?.content).toContain("genixcode-cli --version")
+      expect(report?.content).not.toContain("anomalyco/opencode")
+      // fork_change end
     }),
   )
 
@@ -103,7 +109,7 @@ describe("SkillPlugin.Plugin", () => {
         Effect.provide(Flag.testLayer([], { app: { channel: "local" } })),
         Effect.provide(sandboxEnvironment),
       )
-      const opencode = (yield* skill.list()).find((item) => item.id === "opencode")
+      const opencode = (yield* skill.list()).find((item) => item.id === "genixcode") // fork_change - renamed built-in skill
       expect(opencode?.content).toBe(SkillPlugin.OpencodeContent)
       expect(opencode?.content).not.toContain("opencode://")
     }),
@@ -121,7 +127,7 @@ describe("SkillPlugin.Plugin", () => {
         Effect.provide(Flag.testLayer([], { app: { channel: "local" } })),
         Effect.provide(localEnvironment),
       )
-      const opencode = (yield* skill.list()).find((item) => item.id === "opencode")
+      const opencode = (yield* skill.list()).find((item) => item.id === "genixcode") // fork_change - renamed built-in skill
       expect(opencode?.content).toContain("opencode://")
     }),
   )

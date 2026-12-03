@@ -3,6 +3,7 @@ export * as InstructionBuiltIns from "./builtins.js"
 import { makeLocationNode } from "@opencode/util/effect/app-node"
 import { Context, DateTime, Effect, Layer, Schema } from "effect"
 import { Global } from "@opencode/util/global"
+import { PRODUCT_NAME, PROJECT_CONFIG_DIRNAME } from "@opencode/util/fork/brand" // fork_change - config directory in env
 import { Location } from "../location.js"
 import { Instructions } from "./index.js"
 
@@ -49,6 +50,7 @@ const layer = Layer.effect(
                   git: location.vcs?.type === "git" ? "yes" : "no",
                   platform: process.platform,
                   temporary: global.tmp,
+                  config: global.config, // fork_change - config directory in env
                 }),
               ),
               render: {
@@ -76,6 +78,7 @@ function environment(
     readonly git: string
     readonly platform: string
     readonly temporary: string
+    readonly config: string // fork_change - config directory in env
   },
 ) {
   if (!cwd || (cwd.machine === undefined && cwd.path === local.directory))
@@ -84,6 +87,7 @@ function environment(
       `  Workspace root folder: ${local.projectDirectory}`,
       `  Is directory a git repo: ${local.git}`,
       `  Platform: ${local.platform}`,
+      configDirectories(local.config), // fork_change - config directory in env
       preferTemporary(local.temporary),
     ])
   if (cwd.machine)
@@ -92,12 +96,24 @@ function environment(
       `  Machine: ${cwd.machine}`,
       `  Commands and relative paths run on ${cwd.machine}, not on this server.`,
     ])
-  return box([`  Working directory: ${cwd.path}`, `  Platform: ${local.platform}`, preferTemporary(local.temporary)])
+  // fork_change start - config directory in env
+  return box([
+    `  Working directory: ${cwd.path}`,
+    `  Platform: ${local.platform}`,
+    configDirectories(local.config),
+    preferTemporary(local.temporary),
+  ])
+  // fork_change end
 }
 
 const box = (lines: ReadonlyArray<string>) => ["<env>", ...lines, "</env>"].join("\n")
 
 const preferTemporary = (path: string) =>
   `  Prefer ${path} over generic system temporary directories such as /tmp; it is pre-created and approved for external access.`
+
+// fork_change start - config directory in env
+const configDirectories = (config: string) =>
+  `  ${PRODUCT_NAME} config directories (skills, commands, agents): ${config} globally, ${PROJECT_CONFIG_DIRNAME}/ per project`
+// fork_change end
 
 export const node = makeLocationNode({ service: Service, layer, deps: [Global.node, Location.node] })

@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   close:
+    if: github.repository == 'anomalyco/opencode' # fork_change - upstream's own triage rules; never on this fork's repo
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# fork_change start - this script installs upstream OpenCode from opencode.ai: a build with neither the
+# provider lock nor the managed key file. GenixCode installs from npm instead; see FORK.md § Publishing.
+cat >&2 <<'EOF'
+This installer belongs to upstream OpenCode and does not install GenixCode.
+
+Install GenixCode with npm instead:
+    npm install -g genixcode
+EOF
+exit 1
+# fork_change end
 APP=opencode
 SOURCE_APP=opencode
 

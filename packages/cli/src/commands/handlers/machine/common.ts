@@ -20,6 +20,7 @@ import { ServerConnection } from "../../../services/server-connection"
 import { ServiceConfig } from "../../../services/service-config"
 import { isLoopback } from "../../../services/service-urls"
 import { errorMessage } from "../../../util/error"
+import { CLI_NAME, PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change - renamed binary and product
 
 export const ensureMachineClient = Effect.fn("cli.machine.client")(function* () {
   const standalone = yield* Effect.serviceOption(Standalone)
@@ -30,7 +31,7 @@ export const ensureMachineClient = Effect.fn("cli.machine.client")(function* () 
   const serverFlag = yield* Effect.serviceOption(Server).pipe(Effect.map(Option.flatten))
   if (Option.isNone(serverFlag) && (yield* ServiceConfig.read()).disabled === true)
     return yield* Effect.fail(
-      new Error("Managing machines requires the background service; run `opencode service unset disabled` first."),
+      new Error(`Managing machines requires the background service; run \`${CLI_NAME} service unset disabled\` first.`), // fork_change - renamed binary
     )
   const server = yield* ServerConnection.resolve()
   return OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
@@ -106,7 +107,7 @@ export function formatMachineDetails(status: MachineStatus) {
   if (reason.type === "protocol-error")
     return "worker sent a first message this server can't read; update opencode-worker on that machine"
   const update =
-    reason.worker < reason.server ? "update opencode-worker on that machine" : "update OpenCode on this server"
+    reason.worker < reason.server ? "update opencode-worker on that machine" : `update ${PRODUCT_NAME} on this server` // fork_change - renamed product
   return `worker speaks protocol ${reason.worker}, this server needs ${reason.server}; ${update}`
 }
 

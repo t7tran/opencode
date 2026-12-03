@@ -15,6 +15,7 @@ import { DesktopCli } from "./desktop-cli"
 import { getKeepServiceRunning } from "./keep-running"
 import { SidecarCredentials } from "./sidecar-credentials"
 import { takeSidecarProbe } from "./sidecar-probe"
+import { registrationFile } from "@opencode/util/fork/service-registration" // fork_change - see that module
 
 export * as BackgroundService from "./background-service"
 
@@ -123,8 +124,12 @@ const stop = Effect.fn("BackgroundService.stop")(function* () {
   // A reused development server belongs to whoever started it.
   if (reuse) return
   const client = yield* Effect.promise(() => import("@opencode/client/service"))
+  // fork_change start - the channel names the registration file
+  const desktopCli = yield* DesktopCli.Service
+  const cli = yield* desktopCli.resolve
+  // fork_change end
   yield* Effect.logInfo("stopping v2 background service on quit")
-  yield* Effect.tryPromise(() => client.Service.stop({ file: serviceFile(path, false), pty: "clear" })).pipe(
+  yield* Effect.tryPromise(() => client.Service.stop({ file: serviceFile(path, false, cli.channel) /* fork_change */, pty: "clear" })).pipe(
     Effect.catch((error) => Effect.logError("failed to stop v2 background service on quit", { error })),
   )
 })
@@ -141,13 +146,22 @@ const prepare = Effect.fn("BackgroundService.prepare")(function* (mode: Backgrou
   if (isolated) process.env.XDG_STATE_HOME = app.getPath("userData")
   const client = yield* Effect.promise(() => import("@opencode/client/service"))
 
-  const file = serviceFile(path, reuse)
+  const file = serviceFile(path, reuse, cli.channel) // fork_change - the channel names the registration file
 
   return { cli, client, file, isolated, version }
 })
 
-function serviceFile(path: Path.Path, reuse: boolean) {
+function serviceFile(path: Path.Path, reuse: boolean, channel: string /* fork_change */) {
   if (reuse) return process.env.OPENCODE_DESKTOP_REUSE_SERVICE_FILE || undefined
+
+  // fork_change start - upstream names `<state>/opencode/service-local.json` for a local server and otherwise
+  // leaves the client to fall back to `~/.local/state/opencode/service.json`. This fork writes its registration
+  // under `genixcode`, named after the CLI's channel, so the fallback finds nothing and ensure() spawns forever.
+  // Name the file the CLI actually writes instead. The isolated branch is covered too: prepare() repoints
+  // XDG_STATE_HOME first, and registrationFile() reads it at call time. Upstream's body stays below, unreachable,
+  // so the function merges cleanly on rebase.
+  if (channel) return registrationFile(channel)
+  // fork_change end
 
   return process.env.OPENCODE_DESKTOP_SERVER_CHANNEL === "local"
     ? path.join(

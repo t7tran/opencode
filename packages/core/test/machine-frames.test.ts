@@ -766,7 +766,7 @@ for (const protocol of [2, 4]) {
             : '{"type":"hello-refused","reason":"protocol-mismatch","minProtocol":3,"maxProtocol":3}',
         )
         expect(carrier.sent.byHome).toHaveLength(3)
-        const update = protocol < 3 ? "update opencode-worker on that machine" : "update OpenCode on this server"
+        const update = protocol < 3 ? "update opencode-worker on that machine" : "update GenixCode on this server" // fork_change
         expect(JSON.stringify(logs)).toContain(
           `Refused machine version-test: worker speaks protocol ${protocol}, this server needs 3; ${update}`,
         )

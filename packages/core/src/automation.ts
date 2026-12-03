@@ -66,6 +66,7 @@ import { SessionSchema } from "./session/schema.js"
 import { SessionInboxTable } from "./session/sql.js"
 import { SubagentDepth } from "./session/subagent-depth.js"
 import { ShellResult } from "./shell/result.js"
+import { BRAND_SLUG } from "@opencode/util/fork/brand" // fork_change - renamed tool namespace
 
 export { Action, ActionInput, CreateInput, ID, Info, Outcome, Request, Status, Target, Trigger }
 
@@ -819,7 +820,7 @@ const layer = Layer.effect(
         return yield* new InvalidError({
           reason: "The session that authorized this watch moved or was deleted",
         })
-      const action = "opencode_watch_mcp_event"
+      const action = `${BRAND_SLUG}_watch_mcp_event` // fork_change - renamed tool namespace
       yield* Effect.gen(function* () {
         yield* Plugin.awaitActivation
         const agents = yield* Agent.Service
@@ -1160,7 +1161,7 @@ const layer = Layer.effect(
             const permission = yield* Permission.Service
             yield* permission.assert({
               ...invocation,
-              action: "opencode_watch_mcp_event",
+              action: `${BRAND_SLUG}_watch_mcp_event`, // fork_change
               resources: [trigger.server],
               metadata: { automation: input.name, trigger },
             })

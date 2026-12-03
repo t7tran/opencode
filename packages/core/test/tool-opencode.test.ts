@@ -99,7 +99,7 @@ it.effect("groups available models by provider with paging", () =>
           type: "tool-call",
           id: `call-${JSON.stringify(input)}`,
           name: "execute",
-          input: { code: `return await tools.opencode.models(${JSON.stringify(input)})` },
+          input: { code: `return await tools.genixcode.models(${JSON.stringify(input)})` }, // fork_change
         },
       }).pipe(Effect.map((result) => JSON.parse(result.content?.[0]?.type === "text" ? result.content[0].text : "")))
 
@@ -212,7 +212,7 @@ worktreeIt.live("creates, lists, and removes worktrees for the plugin's project"
         call: { type: "tool-call", id: `call-${code}`, name: "execute", input: { code } },
       })
     const call = (name: string, input: Record<string, unknown>) =>
-      program(`return await tools.opencode.${name}(${JSON.stringify(input)})`)
+      program(`return await tools.genixcode.${name}(${JSON.stringify(input)})`) // fork_change
     const run = (name: string, input: Record<string, unknown>) =>
       call(name, input).pipe(
         Effect.map((result) => JSON.parse(result.content?.[0]?.type === "text" ? result.content[0].text : "")),
@@ -258,7 +258,7 @@ worktreeIt.live("creates, lists, and removes worktrees for the plugin's project"
     })
     expect(
       yield* program(
-        `try { await tools.opencode.worktree_remove(${JSON.stringify({ directory })}) } catch (error) { return error.message }`,
+        `try { await tools.genixcode.worktree_remove(${JSON.stringify({ directory })}) } catch (error) { return error.message }`, // fork_change
       ),
     ).toMatchObject({ content: [{ type: "text", text: "Keep this worktree" }] })
     expect(yield* Effect.promise(() => Bun.file(path.join(directory, ".git")).exists())).toBe(true)
@@ -301,10 +301,10 @@ it.effect("adapts the worktree session_move hint to execute, direct tools, or ne
         .pipe(Effect.map((event) => event.system.map((part) => part.text)))
 
     expect(yield* trigger({ execute: { description: "execute", input: {} } })).toEqual([
-      "When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider using `execute` to call `tools.opencode.session.move` and make the worktree the session's working directory.",
+      "When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider using `execute` to call `tools.genixcode.session.move` and make the worktree the session's working directory.", // fork_change
     ])
-    expect(yield* trigger({ opencode_session_move: { description: "move", input: {} } })).toEqual([
-      "When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider calling `opencode_session_move` to make the worktree the session's working directory.",
+    expect(yield* trigger({ genixcode_session_move: { description: "move", input: {} } })).toEqual([ // fork_change
+      "When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider calling `genixcode_session_move` to make the worktree the session's working directory.", // fork_change
     ])
     expect(yield* trigger({ read: { description: "read", input: {} } })).toEqual([])
   }),
@@ -343,12 +343,12 @@ confined.effect("withholds session moves and worktrees from a confined workspace
 
     const snapshot = yield* (yield* Tool.Service).snapshot()
     const paths = snapshot.codeModeCatalog ? codeModeListings(snapshot.codeModeCatalog).map((entry) => entry.path) : []
-    expect(paths).toContain("opencode.session.rename")
-    expect(paths).toContain("opencode.models")
-    expect(paths).not.toContain("opencode.session.move")
-    expect(paths).not.toContain("opencode.worktree_create")
-    expect(paths).not.toContain("opencode.worktree_list")
-    expect(paths).not.toContain("opencode.worktree_remove")
+    expect(paths).toContain("genixcode.session.rename") // fork_change
+    expect(paths).toContain("genixcode.models") // fork_change
+    expect(paths).not.toContain("genixcode.session.move") // fork_change
+    expect(paths).not.toContain("genixcode.worktree_create") // fork_change
+    expect(paths).not.toContain("genixcode.worktree_list") // fork_change
+    expect(paths).not.toContain("genixcode.worktree_remove") // fork_change
 
     // The worktree hint names tools this environment does not register.
     const event = yield* hooks.trigger("session", "context", {
@@ -386,7 +386,7 @@ it.effect("refuses to move a session that belongs to a workspace environment", (
           id: "call-move-workspace-session",
           name: "execute",
           input: {
-            code: `return await tools.opencode.session.move({ sessionID: ${JSON.stringify(sandboxed.id)}, directory: ${JSON.stringify(location.directory)} })`,
+            code: `return await tools.genixcode.session.move({ sessionID: ${JSON.stringify(sandboxed.id)}, directory: ${JSON.stringify(location.directory)} })`, // fork_change
           },
         },
       }),

@@ -18,6 +18,7 @@ import { Skill } from "../skill.js"
 import { SessionBlob } from "./blob.js"
 import { AttachmentError, SkillNotFoundError } from "./error.js"
 import { SessionStored } from "./stored.js"
+import { SessionSkill } from "./skill.js" // fork_change
 
 // Image types the resizer can decode; others such as HEIC and AVIF go to the provider unchanged.
 const RESIZABLE_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"])
@@ -66,6 +67,7 @@ export const prepare = Effect.fn("SessionPrompt.prepare")(function* (request: {
         if (name !== undefined) return { id: attachment.id, name, mention: attachment.mention }
         const skill = yield* skillService.get(attachment.id)
         if (!skill) return yield* new SkillNotFoundError({ skill: attachment.id })
+        yield* SessionSkill.assertEnabled(request.session, skill) // fork_change
         prepared.set(skill.id, skill.name)
         const content = yield* skillService.instructions(skill.id)
         const files = yield* skillService.files(skill.id)

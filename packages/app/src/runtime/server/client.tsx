@@ -13,6 +13,7 @@ import { createRequestQueue } from "@/runtime/server/request-queue"
 import { ServerScope } from "@/runtime/server/scope"
 import { useServer } from "./current"
 import { createEndpointSyncState, transitionEndpointSync, type EndpointSyncEvent } from "./server-sync/endpoint-machine"
+import { withProxySessionRecovery } from "@/fork/proxy-session" // fork_change
 
 type OpenCodeEventMap = { [Type in OpenCodeEvent["type"]]: Extract<OpenCodeEvent, { type: Type }> }
 
@@ -241,7 +242,7 @@ export function createServerTransport(input: {
   fetch?: typeof globalThis.fetch
 }): ServerTransport {
   const queue = createRequestQueue({
-    fetch: input.fetch ?? globalThis.fetch,
+    fetch: withProxySessionRecovery(input.fetch ?? globalThis.fetch), // fork_change
     prefix: () => serverPathPrefix(state.current.http.url),
   })
 

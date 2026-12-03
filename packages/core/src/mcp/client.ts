@@ -53,6 +53,8 @@ import { McpStdio } from "./stdio.js"
 import { McpTarget } from "./target.js"
 import { EventStreamRejectedError, EventStreamTerminatedError, reopen } from "./event-stream.js"
 import { ConnectError, NeedsAuthError, SessionExpiredError, SkillMismatchError } from "./errors.js"
+import { mcpDomainRefusal } from "@opencode/util/fork/mcp-domains" // fork_change - MCP outbound domain allowlist
+import { gatewayMcpRequestInit } from "@opencode/util/fork/lock" // fork_change - managed key on the gateway's MCP
 
 export {
   ConnectError,
@@ -562,13 +564,22 @@ export const connect = Effect.fnUntraced(function* (options: ConnectOptions) {
         ),
       )
     }
+    // fork_change start - refused here, before any transport exists, so the
+    // server's status says why instead of reporting a failed fetch
+    const refusal = mcpDomainRefusal(target.url)
+    if (refusal) return yield* new ConnectError({ server, message: refusal })
+    // fork_change end
     const { McpOAuth } = yield* Effect.promise(() => import("./oauth.js"))
     const fetch = yield* McpOAuth.loggedFetch({ server, directory: options.directory })
     const dialed = McpTarget.dialUrl(target.url, target.config.codemode)
+    // fork_change start - the gateway's own MCP endpoint is sent the managed key
+    // and never goes through OAuth; every other server keeps its config as written
+    const gateway = gatewayMcpRequestInit(target.url, target.config.headers)
+    // fork_change end
     const open = Effect.fnUntraced(function* (url: URL, protocol: ConfigMCP.Protocol, startup?: number) {
       session.transport = new StreamableHTTPClientTransport(url, {
-        requestInit: target.config.headers ? { headers: target.config.headers } : undefined,
-        authProvider: options.authProvider,
+        requestInit: gateway ?? (target.config.headers ? { headers: target.config.headers } : undefined), // fork_change
+        authProvider: gateway ? undefined : options.authProvider, // fork_change
         fetch,
       })
       return yield* initialize(session.transport, protocol, startup)

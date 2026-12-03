@@ -7,6 +7,7 @@ import { Brand, Context, Effect, Layer, Schema, Types } from "effect"
 import { Skill } from "@opencode/schema/skill"
 import { Bus } from "./bus.js"
 import { PermissionPolicy } from "./permission/policy.js"
+import type { Permission } from "./permission.js" // fork_change - Skill.enabled
 import { State } from "./state.js"
 import { SkillDiscovery } from "./skill/discovery.js"
 
@@ -124,6 +125,19 @@ export const parseAddress = (value: string): Address | undefined => {
   const file = parseFilePath(trimmed.slice(slash + 1))
   return file && { id: ID.make(id), file, uri: uri(id, file) }
 }
+
+// fork_change start
+// For views with no Session to pick an agent from: a skill is off only once every agent denies it.
+export const enabled = (
+  skills: ReadonlyArray<Info>,
+  agents: ReadonlyArray<{ readonly permissions: Permission.Ruleset }>,
+) =>
+  agents.length === 0
+    ? [...skills]
+    : skills.filter((skill) =>
+        agents.some((agent) => available([skill], PermissionPolicy.fromRules(agent.permissions)).length > 0),
+      )
+// fork_change end
 
 export const toModelOutput = (skill: Info, files: ReadonlyArray<string>) => {
   const location = locate(skill)

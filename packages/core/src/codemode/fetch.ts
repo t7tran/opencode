@@ -8,6 +8,7 @@ import { Permission } from "../permission.js"
 import { CodeModeApi } from "./api.js"
 import { CodeModeBun } from "./bun.js"
 import { CodeModeExecution } from "./execution.js"
+import { CLI_NAME } from "@opencode/util/fork/brand" // fork_change - renamed binary
 
 const TIMEOUT_MS = 30_000
 
@@ -115,8 +116,10 @@ const fetchOpencode = (url: string, init: Init) =>
     yield* permission
       .assert({
         action: "shell",
-        resources: [`opencode api ${method.toLowerCase()} ${path}`],
-        save: ["opencode *"],
+        // fork_change start - the command is `genixcode-cli api` here, so shell rules written for it apply
+        resources: [`${CLI_NAME} api ${method.toLowerCase()} ${path}`],
+        save: [`${CLI_NAME} *`],
+        // fork_change end
         metadata: display([url, init]),
         sessionID: execution.sessionID,
         agent: execution.agent,

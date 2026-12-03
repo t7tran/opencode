@@ -124,7 +124,7 @@ const script = (responses: Record<string, ReadonlyArray<Response>>) => {
 const harness = Effect.fnUntraced(function* () {
   const dir = yield* tmpdirScoped()
   yield* Effect.promise(() =>
-    Bun.write(path.join(dir.path, "opencode.json"), JSON.stringify({ experimental: { codemode_agents: true } })),
+    Bun.write(path.join(dir.path, "genixcode.json"), JSON.stringify({ experimental: { codemode_agents: true } })), // fork_change
   )
   const location = Location.Ref.make({ directory: AbsolutePath.make(dir.path) })
   const captured = yield* Ref.make<CodeModeAgents.Implementation | undefined>(undefined)

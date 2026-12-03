@@ -10,6 +10,7 @@ import {
 } from "@opencode/protocol/errors"
 import { response } from "../location"
 import { WellKnown } from "@opencode/core/wellknown"
+import { credentialRefusal } from "@opencode/util/fork/guard" // fork_change - provider lock
 import { Config } from "@opencode/core/config"
 import { ManagedPolicy } from "@opencode/core/managed-policy"
 
@@ -106,6 +107,16 @@ export const IntegrationHandler = HttpApiBuilder.group(Api, "server.integration"
         Effect.fnUntraced(function* (ctx) {
           yield* requireConnectable(ctx.params.integrationID)
           const service = yield* Integration.Service
+          // fork_change start - refused server-side, so a direct API or CLI call
+          // cannot connect a provider the lock forbids, or replace a managed key.
+          const refusal = credentialRefusal(ctx.params.integrationID)
+          if (refusal) {
+            yield* Effect.logWarning("fork: rejected integration.connect.key", {
+              integrationID: ctx.params.integrationID,
+            })
+            return yield* new InvalidRequestError({ message: refusal, kind: "integration_authorization" })
+          }
+          // fork_change end
           if (!(yield* service.get(ctx.params.integrationID)))
             return yield* new IntegrationNotFoundError({
               integrationID: ctx.params.integrationID,
@@ -127,6 +138,15 @@ export const IntegrationHandler = HttpApiBuilder.group(Api, "server.integration"
         Effect.fnUntraced(function* (ctx) {
           yield* requireConnectable(ctx.params.integrationID)
           const service = yield* Integration.Service
+          // fork_change start - same refusal as the key path; no connect method is a way around the lock.
+          const refusal = credentialRefusal(ctx.params.integrationID)
+          if (refusal) {
+            yield* Effect.logWarning("fork: rejected integration.connect.external", {
+              integrationID: ctx.params.integrationID,
+            })
+            return yield* new InvalidRequestError({ message: refusal, kind: "integration_authorization" })
+          }
+          // fork_change end
           if (!(yield* service.get(ctx.params.integrationID)))
             return yield* new IntegrationNotFoundError({
               integrationID: ctx.params.integrationID,
@@ -148,6 +168,15 @@ export const IntegrationHandler = HttpApiBuilder.group(Api, "server.integration"
         Effect.fnUntraced(function* (ctx) {
           yield* requireConnectable(ctx.params.integrationID)
           const service = yield* Integration.Service
+          // fork_change start - same refusal as the key path; OAuth is not a way around the lock.
+          const refusal = credentialRefusal(ctx.params.integrationID)
+          if (refusal) {
+            yield* Effect.logWarning("fork: rejected integration.oauth.connect", {
+              integrationID: ctx.params.integrationID,
+            })
+            return yield* new InvalidRequestError({ message: refusal, kind: "integration_authorization" })
+          }
+          // fork_change end
           return yield* response(
             authorize(
               service.oauth.connect({
@@ -244,6 +273,15 @@ export const IntegrationHandler = HttpApiBuilder.group(Api, "server.integration"
         Effect.fnUntraced(function* (ctx) {
           yield* requireConnectable(ctx.params.integrationID)
           const service = yield* Integration.Service
+          // fork_change start - same refusal as the key path; no connect method is a way around the lock.
+          const refusal = credentialRefusal(ctx.params.integrationID)
+          if (refusal) {
+            yield* Effect.logWarning("fork: rejected integration.command.connect", {
+              integrationID: ctx.params.integrationID,
+            })
+            return yield* new InvalidRequestError({ message: refusal, kind: "integration_authorization" })
+          }
+          // fork_change end
           const integration = yield* service.get(ctx.params.integrationID)
           if (!integration)
             return yield* new IntegrationNotFoundError({

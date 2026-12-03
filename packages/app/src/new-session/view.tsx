@@ -114,7 +114,7 @@ export function NewSessionView(props: {
                 <div class="relative z-10">
                   <Composer model={props.composer} />
                 </div>
-                <Show when={props.project.selected()}>
+                <Show when={!props.workspace.persona() /* fork_change */ && props.project.selected()}>
                   {(project) => (
                     <NewSessionLocation
                       project={project()}

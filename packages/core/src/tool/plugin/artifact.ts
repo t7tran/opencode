@@ -3,6 +3,7 @@ export * as ArtifactTools from "./artifact.js"
 import { ToolFailure } from "@opencode/ai/effect"
 import type { Context } from "@opencode/plugin/effect/plugin"
 import { optional } from "@opencode/schema/schema"
+import { BRAND_SLUG } from "@opencode/util/fork/brand" // fork_change - renamed tool namespace
 import { Effect, Schema, Stream } from "effect"
 import { Artifact } from "../../artifact.js"
 import { Flag } from "../../flag.js"
@@ -71,7 +72,7 @@ export const Plugin = {
           description: promptSnapshot.text,
           input: CreateToolInput,
           output: Artifact.Info,
-          options: { namespace: "opencode", codemode: true },
+          options: { namespace: BRAND_SLUG, codemode: true }, // fork_change
           execute: (input, context) =>
             artifacts
               .create({
@@ -95,7 +96,7 @@ export const Plugin = {
           description: "Read an artifact's metadata and file contents so you can inspect or update it.",
           input: ReadToolInput,
           output: Artifact.Content,
-          options: { namespace: "opencode", codemode: { idempotent: true } },
+          options: { namespace: BRAND_SLUG, codemode: { idempotent: true } }, // fork_change
           execute: (input) =>
             artifacts.get(input.id).pipe(
               Effect.map((content) => ({
@@ -111,7 +112,7 @@ export const Plugin = {
           description: "Replace an existing artifact's files at the same ID and URL.",
           input: UpdateToolInput,
           output: Artifact.Info,
-          options: { namespace: "opencode", codemode: true },
+          options: { namespace: BRAND_SLUG, codemode: true }, // fork_change
           execute: (input, context) =>
             artifacts
               .update(input.id, {
@@ -134,7 +135,7 @@ export const Plugin = {
           description: "Delete an artifact and remove its stored copy.",
           input: DeleteToolInput,
           output: DeleteToolOutput,
-          options: { namespace: "opencode", codemode: true },
+          options: { namespace: BRAND_SLUG, codemode: true }, // fork_change
           execute: (input) =>
             artifacts.remove(input.id).pipe(
               Effect.map(() => ({

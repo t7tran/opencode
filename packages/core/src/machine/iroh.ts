@@ -6,6 +6,7 @@ import { Identity } from "./identity.js"
 import loadBinding from "./iroh-binding.js"
 import { Link } from "./link.js"
 import { Machines } from "./machines.js"
+import { publicIrohRelaysAllowed } from "@opencode/util/fork/relays" // fork_change - no public relays
 
 // The link over Iroh: the same handshake and frames as over the WebSocket route, on one bidirectional QUIC stream to the
 // home's endpoint, whose key is the home key, so its endpoint id is the `home` of every join string. Each message the
@@ -43,6 +44,11 @@ export const Testing = Context.Reference<{
  */
 export const listen = Effect.fn("Iroh.listen")(function* (admit: Effect.Effect<boolean>) {
   const testing = yield* Testing
+  // fork_change start - never bind on n0's public relays, nor load the binding; the caller then keeps machines on
+  // WebSockets, to the URLs the user gave. See packages/util/src/fork/relays.ts.
+  if (!testing.offline && !publicIrohRelaysAllowed())
+    return yield* Effect.fail(new Error("Iroh's public relays are off in this build"))
+  // fork_change end
   const identity = yield* Identity.Service
   const services = yield* Effect.context<Machines.Service | Identity.Service>()
   const binding = yield* Effect.tryPromise(() => testing.load())

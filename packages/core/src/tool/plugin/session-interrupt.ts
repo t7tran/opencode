@@ -2,6 +2,7 @@ export * as SessionInterruptTool from "./session-interrupt.js"
 
 import { ToolFailure } from "@opencode/ai/effect"
 import type { Context } from "@opencode/plugin/effect/plugin"
+import { BRAND_SLUG } from "@opencode/util/fork/brand" // fork_change - renamed tool namespace
 import { Effect, Schema } from "effect"
 import { Flag } from "../../flag.js"
 import { Job } from "../../job.js"
@@ -38,7 +39,7 @@ export const Plugin = {
           description: "Interrupt a session, and stop its background commands and subagents too.",
           input: Input,
           output: Schema.String,
-          options: { namespace: "opencode.session", codemode: true },
+          options: { namespace: `${BRAND_SLUG}.session`, codemode: true }, // fork_change
           execute: (input, context) =>
             Effect.gen(function* () {
               yield* sessions.get(input.sessionID)

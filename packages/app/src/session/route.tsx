@@ -34,6 +34,7 @@ import { SessionScreenView } from "./screen"
 import { PreparingComposer } from "./preparing-composer"
 import { ComposerFocusProvider } from "./composer/focus"
 import { INITIAL_SESSION_VIEWED_STATE, transitionSessionViewed, type SessionViewedState } from "./viewed-machine"
+import { PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change
 
 export function TargetSessionRouteContent() {
   const params = useParams<{ serverKey: string; id: string }>()
@@ -291,7 +292,7 @@ function SessionDocumentTitle(props: { title: () => string | undefined }) {
   // Keyed: <Title> reads its text inside a meta effect, which would hit a stale Show accessor once the session is deleted.
   return (
     <Show when={props.title()} keyed>
-      {(value) => <Title>{`${value} · OpenCode`}</Title>}
+      {(value) => <Title>{`${value} · ${PRODUCT_NAME /* fork_change */}`}</Title>}
     </Show>
   )
 }

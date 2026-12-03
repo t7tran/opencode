@@ -4,10 +4,10 @@
   "version": "2.4.4",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://opencode.ai",
+  "homepage": "https://genixventures.com",
   "author": {
-    "name": "OpenCode",
-    "email": "hello@opencode.ai"
+    "name": "Genix Ventures",
+    "email": "devops@genixventures.com"
   },
   "scripts": {
     "typecheck": "bun check --no-script -b",
@@ -39,6 +39,7 @@
     "@opencode/client": "workspace:*",
     "@opencode/schema": "workspace:*",
     "@opencode/ui": "workspace:*",
+    "@opencode/util": "workspace:*",
     "@sentry/solid": "catalog:",
     "@solidjs/router": "catalog:",
     "@types/bun": "catalog:",

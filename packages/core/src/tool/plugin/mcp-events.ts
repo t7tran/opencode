@@ -2,6 +2,7 @@ export * as McpEventTools from "./mcp-events.js"
 
 import { ToolFailure } from "@opencode/ai/effect"
 import type { Context } from "@opencode/plugin/effect/plugin"
+import { BRAND_SLUG } from "@opencode/util/fork/brand" // fork_change - renamed tool namespace
 import { Effect, Schema } from "effect"
 import { Mcp } from "../../mcp/index.js"
 import { Permission } from "../../permission.js"
@@ -31,7 +32,7 @@ export const Plugin = {
       .transform((editor) => {
         editor.add({
           name: "list_mcp_events",
-          options: { namespace: "opencode", codemode: { idempotent: true } },
+          options: { namespace: BRAND_SLUG, codemode: { idempotent: true } }, // fork_change
           description: "List the events an MCP server sends. Use one as an automation's event trigger.",
           input: Schema.Struct({
             server: Schema.String.annotate({ description: "MCP server name as configured" }),
@@ -40,7 +41,7 @@ export const Plugin = {
           execute: (input, context) =>
             Effect.gen(function* () {
               yield* permission.assert({
-                action: "opencode_list_mcp_events",
+                action: `${BRAND_SLUG}_list_mcp_events`, // fork_change
                 resources: [input.server],
                 save: [input.server],
                 metadata: {},

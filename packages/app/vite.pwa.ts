@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { VitePWA } from "vite-plugin-pwa"
+import { PROXY_SESSION_NAVIGATION_DENYLIST } from "./src/fork/proxy-session" // fork_change
 
 // The Office previews' engines and fonts (about 52 MB) load only when an Office file opens, so they stay out of the
 // precache. The app's own fonts stay in it: `assets/Inter.ttf` has no hyphenated name, and OpenMono is WOFF2.
@@ -31,6 +32,11 @@ export function serviceWorker(directory: string) {
           navigateFallbackDenylist: [
             new RegExp(`^${prefix}(?:api|auth)(?:/|$)`),
             new RegExp(`^${prefix}(?:_assets|assets)(?:/|$)`),
+            // fork_change start - /open links load the deployed app, and a proxy's re-login reaches the
+            // network (FORK.md § Opening a folder from a link, § When the proxy's session runs out).
+            new RegExp(`^${prefix}open(?:[/?]|$)`),
+            ...PROXY_SESSION_NAVIGATION_DENYLIST,
+            // fork_change end
           ],
         }
       },

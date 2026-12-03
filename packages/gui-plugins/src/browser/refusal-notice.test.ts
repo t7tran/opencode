@@ -48,6 +48,7 @@ test("external app launches need a known scheme and a non-agent request; unsafe 
     "javascript",
     "chrome-extension",
     "opencode",
+    "genixcode", // fork_change - the fork's own scheme
     "ms-msdt",
     "search-ms",
     "ms-officecmd",

@@ -36,7 +36,7 @@ if (app) {
   // The installer uses the channel's icons; the rest of the app is already built and signed.
   await $`bun ./script/copy-icons.ts ${resolveChannel()}`
   await $`bunx electron-builder ${flags} --prepackaged ${app}`
-  await cp(`dist/opencode-desktop-win-${cli.cpu}.exe`, path.join(out, `opencode-desktop-win-${cli.cpu}.exe`))
+  await cp(`dist/genixcode-desktop-win-${cli.cpu}.exe`, path.join(out, `genixcode-desktop-win-${cli.cpu}.exe`)) // fork_change - renamed artefacts
 }
 
 if (!app && os === "linux") {
@@ -65,7 +65,13 @@ if (!app && os === "win") {
 // electron-builder writes resources/app-update.yml only for dmg, zip and nsis targets, not for --dir builds.
 // electron-updater reads its feed from that file, so write the one those targets would.
 async function writeUpdateConfig(resources: string) {
-  const publish = getConfig().publish
+  // fork_change start - no channel has an update feed (see electron-builder.config.ts), so there is nothing to write
+  // and the updater plugin stays off for want of app-update.yml. Upstream's feed, when there is one, is a generic server.
+  // SAFETY: electron-builder.config.ts sets no `publish` for any channel, and an upstream feed is a generic server.
+  const publish = getConfig().publish as { provider: string; url: string; channel?: string } | undefined
+
+  if (!publish) return
+  // fork_change end
   const name: string = (await Bun.file("package.json").json()).name
   await Bun.write(
     path.join(resources, "app-update.yml"),

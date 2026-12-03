@@ -5,7 +5,7 @@ export type ServerInfo = {
   pid: number
   hostname?: string | undefined
   urls: Array<string>
-  paths: { tmp: string }
+  paths: { tmp: string; home?: string | undefined }
   capabilities?: { persistentPty?: boolean | undefined } | undefined
 }
 
@@ -294,6 +294,15 @@ export type McpResourceTemplate = {
   uriTemplate: string
   description?: string
   mimeType?: string
+}
+
+export type McpToolInfo = {
+  server: string
+  name: string
+  title?: string
+  description?: string
+  readOnly?: boolean
+  destructive?: boolean
 }
 
 export type PtyTicketConnectToken = { ticket: string; expires_in: number }
@@ -4513,6 +4522,10 @@ export type McpListOutput = { location: LocationPublicRef; data: Array<McpServer
 export type McpResourceCatalogInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
 
 export type McpResourceCatalogOutput = { location: LocationPublicRef; data: McpResourceCatalog }
+
+export type McpToolCatalogInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
+
+export type McpToolCatalogOutput = { location: LocationPublicRef; data: Array<McpToolInfo> }
 
 export type ExperimentalMcpAddInput = {
   readonly server: string

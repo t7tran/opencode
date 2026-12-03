@@ -32,9 +32,12 @@ import { OauthRedirect } from "../oauth/redirect.js"
 import type { Integration } from "../integration.js"
 import { ErrorSummary } from "../util/error-summary.js"
 import { McpTarget } from "./target.js"
+import { allowlistedFetch, mcpDomainRefusal } from "@opencode/util/fork/mcp-domains" // fork_change - MCP outbound domain allowlist
+import { mcpOAuthCallbackHost } from "@opencode/util/fork/mcp-oauth-callback" // fork_change - callback behind a proxy
 
 /** Client ID Metadata Document: servers that support CIMD accept this URL as the client_id without registration. */
 export const CLIENT_METADATA_URL = "https://opencode.ai/oauth/opencode/client.json"
+import { HOMEPAGE, PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change - MCP client registration names the fork
 
 // The authorization server refused the refresh token or the client: only a new login helps.
 class RefreshRejected extends Data.TaggedError("McpOAuth.RefreshRejected")<{ readonly message: string }> {}
@@ -58,7 +61,10 @@ export const loggedFetch = (fields: { readonly server: string; readonly director
     const fetch = yield* FetchHttpClient.Fetch
     // Bun's idle deadline is off because a tool call can stay silent for minutes; the MCP execution timeout still
     // applies. Requests use `FetchHttpClient.Fetch`, which an embedder can replace, rather than the global fetch.
-    const send: FetchLike = (url, init) => fetch(url, { ...init, timeout: false } as BunFetchRequestInit)
+    // fork_change start - every MCP request (transport, OAuth discovery, registration, token exchange and refresh)
+    // passes through here, so this is where the administrator's domain allowlist is applied, redirects included
+    const send = allowlistedFetch((url, init) => fetch(url, { ...init, timeout: false } as BunFetchRequestInit)) as FetchLike
+    // fork_change end
     const request: FetchLike = (url, init) => {
       const grant = init?.body instanceof URLSearchParams ? init.body.get("grant_type") : undefined
       const operation = grant === "refresh_token" ? "refresh" : grant === "authorization_code" ? "exchange" : undefined
@@ -193,9 +199,10 @@ const provider = (options: Options): OAuthClientProvider => {
     state: () => redirect.state,
     clientMetadata: {
       redirect_uris: redirect.registered,
-      client_name: "opencode",
-      client_uri: "https://opencode.ai",
-      logo_uri: "https://opencode.ai/web-app-manifest-512x512.png",
+      // fork_change start - third-party consent screens show these; upstream's logo is left out rather than fetched from opencode.ai
+      client_name: PRODUCT_NAME,
+      client_uri: HOMEPAGE,
+      // fork_change end
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
       token_endpoint_auth_method: client?.client_secret ? "client_secret_post" : "none",
@@ -206,6 +213,10 @@ const provider = (options: Options): OAuthClientProvider => {
     tokens: () => options.store.tokens(),
     saveTokens: (tokens) => options.store.saveTokens(tokens),
     redirectToAuthorization: (url) => {
+      // fork_change start - the browser hop is the one request that does not go through `send`
+      const refusal = mcpDomainRefusal(url)
+      if (refusal) throw new Error(refusal)
+      // fork_change end
       if (url.protocol !== "http:" && url.protocol !== "https:")
         throw new Error(
           `MCP server "${options.target.config.url}" returned a ${url.protocol} authorization URL; only http and https are supported`,
@@ -562,6 +573,7 @@ export const authorize = (input: {
       port: pinned ?? reusable ?? 0,
       fallbackPort: pinned === undefined && reusable !== undefined ? 0 : undefined,
       handler,
+      host: mcpOAuthCallbackHost(redirect), // fork_change - callback behind a proxy
     })
 
     // The server's 401 names where its resource metadata lives and which scopes it wants; without it

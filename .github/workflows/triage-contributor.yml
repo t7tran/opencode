@@ -6,6 +6,7 @@ on:
 
 jobs:
   add-contributor-label:
+    if: github.repository == 'anomalyco/opencode' # fork_change - upstream's own triage rules; never on this fork's repo
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write

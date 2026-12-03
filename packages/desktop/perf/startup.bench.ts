@@ -3,6 +3,8 @@ import { Service } from "@opencode/client/service"
 import { spawn, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { basename, dirname, join } from "node:path"
+import { APP_DIRNAME, appId, CLI_NAME } from "@opencode/util/fork/brand" // fork_change - Genix identity and CLI name
+import { channelFromVersion, registrationFilename } from "@opencode/util/fork/service-registration" // fork_change - the fork registers per channel
 
 // Home with no projects: what a returning user waits for.
 const home = '[data-action="home-new-session"], [data-action="home-add-project-row"]'
@@ -141,7 +143,7 @@ export default bench({
   // that holds its registration.
   async teardown() {
     if (!devHome) return
-    await Service.stop({ file: join(devHome, "desktop", "opencode", "service-local.json") })
+    await Service.stop({ file: join(devHome, "desktop", APP_DIRNAME, registrationFilename("local")) }) // fork_change
     devHome = undefined
   },
 })
@@ -152,11 +154,7 @@ let devHome: string | undefined
 function skipOnboarding(ctx: LaunchContext<unknown>) {
   const name = basename(ctx.exe!, ".exe")
 
-  const id = /beta/i.test(name)
-    ? "ai.opencode.desktop.beta"
-    : /dev/i.test(name)
-      ? "ai.opencode.desktop.dev"
-      : "ai.opencode.desktop"
+  const id = appId(/beta/i.test(name) ? "beta" : /dev/i.test(name) ? "dev" : "prod") // fork_change - Genix application ids
 
   const file = join(ctx.home!, "AppData", "Roaming", id, "opencode.settings")
   const settings = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}
@@ -172,14 +170,24 @@ function skipOnboarding(ctx: LaunchContext<unknown>) {
 const services = new Map<string, number>()
 
 async function warmService(ctx: LaunchContext<unknown>) {
-  const registration = join(ctx.home!, ".local", "state", "opencode", "service.json")
-
-  if (await answers(registration)) return
-
   const resources =
     process.platform === "darwin" ? join(dirname(ctx.exe!), "..", "Resources") : join(dirname(ctx.exe!), "resources")
 
-  const cli = join(resources, process.platform === "win32" ? "opencode-cli.exe" : "opencode-cli")
+  const cli = join(resources, process.platform === "win32" ? `${CLI_NAME}.exe` : CLI_NAME) // fork_change - renamed bundled CLI
+  // fork_change start - the bundled CLI registers under the fork's state directory, per channel (a release build
+  // writes service-prod.json). The channel file beside it says which; see DesktopCli.bundledChannel.
+  const channelFile = join(resources, `${CLI_NAME}.channel`)
+  const versionFile = join(resources, `${CLI_NAME}.version`)
+
+  const channel =
+    (existsSync(channelFile) ? readFileSync(channelFile, "utf8").trim() : "") ||
+    channelFromVersion(existsSync(versionFile) ? readFileSync(versionFile, "utf8").trim() : "")
+
+  const registration = join(ctx.home!, ".local", "state", APP_DIRNAME, registrationFilename(channel))
+
+  if (await answers(registration)) return
+  // fork_change end
+
   const child = spawn(cli, ["serve", "--service"], { env: ctx.env!, detached: true, stdio: "ignore" })
   child.unref()
 

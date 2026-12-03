@@ -29,9 +29,9 @@ it.live(
       const ask = path.join(dir, "ask")
       yield* Effect.promise(async () => {
         await Promise.all([global, enabled, ask].map((item) => fs.mkdir(item, { recursive: true })))
-        await fs.writeFile(path.join(global, "opencode.json"), JSON.stringify({ automations: true }))
-        await fs.writeFile(path.join(enabled, "opencode.json"), JSON.stringify({}))
-        await fs.writeFile(path.join(ask, "opencode.json"), JSON.stringify({ permission: { execute: "ask" } }))
+        await fs.writeFile(path.join(global, "genixcode.json"), JSON.stringify({ automations: true })) // fork_change
+        await fs.writeFile(path.join(enabled, "genixcode.json"), JSON.stringify({})) // fork_change
+        await fs.writeFile(path.join(ask, "genixcode.json"), JSON.stringify({ permission: { execute: "ask" } })) // fork_change
       })
       const handler = yield* ServerFetch.make({
         app: { version: "test" },
@@ -172,7 +172,7 @@ it.live(
         expect(await api.experimental.automation.list({ sessionID: session.id })).toEqual([])
 
         // Turn off the directory that still owns the standalone automation. Even unfiltered lists must hide it.
-        await fs.writeFile(path.join(enabled, "opencode.json"), JSON.stringify({ automations: false }))
+        await fs.writeFile(path.join(enabled, "genixcode.json"), JSON.stringify({ automations: false })) // fork_change
         await api.location.reload()
         expect(await api.experimental.automation.list({})).toEqual([])
         await expect(api.experimental.automation.get({ automationID: standalone.id })).rejects.toMatchObject({
@@ -221,7 +221,7 @@ it.live("runs due automations in standalone ServerProcess.start without lifecycl
         trigger: { type: "at", at: "in 150 millis" },
         action: {
           type: "code",
-          code: 'const models = await tools.opencode.models({}); console.log("models=" + models.total); return { state: { total: models.total } }',
+          code: 'const models = await tools.genixcode.models({}); console.log("models=" + models.total); return { state: { total: models.total } }', // fork_change - built-in tool namespace is the brand slug
         },
       })
       expect(created.status).toBe("active")
@@ -249,7 +249,7 @@ it.live("starts one child for a due automation when two servers share a database
     const dbPath = path.join(dir, "shared.db")
     yield* Effect.promise(() =>
       fs.writeFile(
-        path.join(dir, "opencode.json"),
+        path.join(dir, "genixcode.json"), // fork_change
         JSON.stringify({
           // Exercise the child's durable prompt and wake, not inference through a default provider.
           policies: [{ action: "provider.use", resource: "*", effect: "deny" }],

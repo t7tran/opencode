@@ -1,6 +1,10 @@
-# OpenCode Desktop
+# GenixCode Desktop
 
-The OpenCode Desktop app, built with Electron.
+<!-- fork_change - Genix branding and build notes; see ../../FORK.md § Desktop app -->
+
+The GenixCode desktop app, built with Electron. It bundles a CLI built from
+`packages/cli` and runs it as its server, so the provider lock and the managed key
+file apply here exactly as they do to the CLI.
 
 ## Development
 
@@ -13,7 +17,7 @@ bun dev
 
 `bun run build` prepares `resources/` (icons, metainfo and the bundled CLI) and builds the app into `out/`.
 `bun run pack` then packages it, unsigned, into `dist/desktop/` at the repository root: a `.app` tarball on macOS,
-the unpacked app on Windows, and AppImage/deb/rpm on Linux. The release workflow signs and notarizes afterwards.
+the unpacked app on Windows, and a `.deb` on Linux (this fork drops upstream's AppImage and rpm). The release workflow signs and notarizes afterwards.
 
 ```bash
 bun run build && bun run pack
@@ -28,18 +32,23 @@ Both read the same environment as every other release package:
 | `OPENCODE_TARGET`  | `darwin-arm64`, `darwin-x64`, `windows-arm64`, `windows-x64`, `linux-x64`, `linux-arm64`. Defaults to the host. |
 
 The CLI is placed outside `app.asar` in the application's resources directory, and packaging fails if it is missing.
-`bun run build` uses `packages/cli/dist` when that holds the target's CLI. Otherwise `dev` (and `local`, unset or unrecognized)
-downloads the published dev CLI, `beta` downloads the beta CLI, and `prod`/`latest` fail.
 
-`bun dev` is separate from packaging: it uses local renderer/server mode, the dev app identity, and the CLI source by
-default. `bun dev --download-server <version>` instead downloads that CLI version for local development.
+<!-- fork_change start - upstream downloads a published CLI when packages/cli/dist has none for the target -->
+
+`bun run build` uses `packages/cli/dist` when that holds the target's CLI, and otherwise builds one there from
+`packages/cli` for the target. That's the same on every channel: nothing is ever downloaded.
+
+<!-- fork_change end -->
+
+`bun dev` is separate from packaging: it uses local renderer/server mode, the dev app identity, and the CLI source.
+Upstream's `bun dev --download-server <version>` is rejected here, since this fork never runs a published CLI.
 
 ## Beta channel
 
-Every push to the `beta` branch publishes OpenCode Beta (`ai.opencode.desktop.beta`) as version `0.0.0-beta-<run>` to
-the `beta` update channel. Beta publishes only the desktop app; the CLI and SDK packages ship
-from `dev`. Install it from `https://opencode.ai/update/api/beta/desktop/opencode/<asset>`, for example
-`opencode-desktop-mac-arm64.dmg` or `opencode-desktop-win-x64.exe`. Installed builds update in place on every platform.
+This fork doesn't publish a beta. `OPENCODE_CHANNEL=beta` still builds a GenixCode Beta locally
+(`com.genixventures.genixcode.beta`), but the only published desktop build is the `prod` Linux `.deb` that
+`.github/workflows/fork-publish.yml` attaches to each `v*` release. There's no update feed, so installed builds don't
+update themselves. See FORK.md § Publishing.
 
 ## Startup benchmark
 
@@ -85,3 +94,14 @@ launch per build: the main process and the renderer, both from their first state
 A packaged beta or prod build registers itself as the `opencode://` handler when it starts, even from the bench; the
 installed app takes the registration back on its next launch. Those channels run with `HTTPS_PROXY` pointed at a
 closed port (`--offline` forces it for dev) so the updater's first check fails fast instead of reaching GitHub.
+<!-- fork_change start -->
+
+`OPENCODE_CHANNEL` selects `dev` (default), `beta` or `prod`, which decides the application id, product name and
+icons. There is no auto-update feed: builds are distributed internally, and Linux builds emit a `.deb` only.
+
+This fork never bundles a *published* CLI. `script/build.ts` builds one from `packages/cli` in this tree (or
+copies the one already in `packages/cli/dist`), because the published `@opencode/cli-<platform>` packages carry
+neither the provider lock nor the managed key file. `downloadCliToResources()` is gone; see `script/utils.ts` and
+FORK.md § Desktop app. The build also needs the key-sealing pepper — see FORK.md § The sealing pepper.
+
+<!-- fork_change end -->

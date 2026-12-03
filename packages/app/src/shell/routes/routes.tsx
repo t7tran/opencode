@@ -15,6 +15,7 @@ import Shell from "@/shell/shell"
 import { useTabs } from "@/shell/tabs/tabs"
 import { requireServerKey } from "./session"
 import { PluginAttachment } from "@/runtime/plugin/root"
+import { OpenRoute } from "@/fork/open-route" // fork_change - see FORK.md § Opening a folder from a link
 
 export const File = lazy(() => import("@opencode/session-ui/file").then((module) => ({ default: module.File })))
 
@@ -84,6 +85,7 @@ export function AppRoutes() {
       />
       <Route path="/new-session" component={DraftRoute} />
       {Lab && <Route path="/components" component={Lab} />}
+      <Route path="/open" component={OpenRoute /* fork_change */} />
     </Route>
   )
 }

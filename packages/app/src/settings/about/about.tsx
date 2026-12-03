@@ -2,6 +2,8 @@ import { createEffect, createMemo, createResource, createSignal, onCleanup, untr
 import { writeClipboard } from "@opencode/session-ui/copy"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Tooltip } from "@opencode/ui/tooltip"
+import { FORK_NOTICE } from "@opencode/util/fork/brand" // fork_change
+import { forkContributorCountEnabled } from "@/fork/policy" // fork_change
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
 import { ExternalLink } from "@/runtime/platform/external-link"
@@ -50,7 +52,7 @@ export function SettingsAbout(props: { active: boolean }) {
   let copyTimer: ReturnType<typeof setTimeout> | undefined
 
   const [otherContributors] = createResource(
-    () => props.active || undefined,
+    () => (forkContributorCountEnabled() && props.active) || undefined, // fork_change - no api.github.com call
     () => loadOtherContributorCount(platform.fetch ?? fetch),
     { initialValue: FALLBACK_OTHER_CONTRIBUTORS },
   )
@@ -148,6 +150,14 @@ export function SettingsAbout(props: { active: boolean }) {
       </div>
 
       <AnimatedWordmark active={props.active} />
+
+      {/* fork_change start - every other line on this screen is upstream's credits
+          and attribution copy, kept verbatim by verbatimKey() in the brand module.
+          This is the one line that says which build is actually running. It borrows
+          the faint treatment rather than adding a class, so the CSS diff stays at
+          the one width the wider wordmark forces. */}
+      <p class="settings-about-faint">{FORK_NOTICE}</p>
+      {/* fork_change end */}
 
       <div class="settings-about-credits">
         <p>{language.rich("settings.about.writtenByNames", { names: language.list(writerCredits()) })}</p>

@@ -24,6 +24,7 @@ import { createOptimisticSetting, type ShellSettingsController } from "./control
 import { NavigationSettingsSection } from "@/shell/navigation/settings-page"
 import { InterfaceModeSetting } from "./interface-mode"
 import "@/settings/settings.css"
+import { forkSupportURL } from "@/fork/policy" // fork_change
 
 const AutoApprovePermissionsSetting: Component = () => {
   const language = useLanguage()
@@ -405,14 +406,20 @@ export const SettingsGeneral: Component = () => {
             </span>
           </div>
           <div class="settings-tab-header-actions">
-            <ExternalLink
-              data-action="settings-help-feedback"
-              href="https://opencode.ai/desktop-feedback"
-              class="inline-flex items-center gap-1.5 text-13-regular text-v2-text-text-muted no-underline hover:text-v2-text-text-base hover:underline"
-            >
-              {language.t("settings.helpFeedback")}
-              <Icon name="arrow-up-right" size="small" />
-            </ExternalLink>
+            {/* fork_change start - no upstream feedback page; see @/fork/policy */}
+            <Show when={forkSupportURL()}>
+              {(url) => (
+                <ExternalLink
+                  data-action="settings-help-feedback"
+                  href={url()}
+                  class="inline-flex items-center gap-1.5 text-13-regular text-v2-text-text-muted no-underline hover:text-v2-text-text-base hover:underline"
+                >
+                  {language.t("settings.helpFeedback")}
+                  <Icon name="arrow-up-right" size="small" />
+                </ExternalLink>
+              )}
+            </Show>
+            {/* fork_change end */}
           </div>
         </div>
       </div>

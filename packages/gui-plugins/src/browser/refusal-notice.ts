@@ -1,3 +1,4 @@
+import { PROTOCOL_SCHEME } from "@opencode/util/fork/brand" // fork_change - the fork's own scheme is refused like upstream's
 import { destinationOrigin, type Policy } from "./policy"
 
 const apps: readonly string[] = ["mailto", "tel", "sms", "facetime", "slack", "msteams", "zoommtg", "zoomus", "discord", "spotify", "figma", "linear", "notion", "obsidian", "tg", "whatsapp", "x-github-client", "github-windows", "github-mac"]
@@ -17,7 +18,7 @@ export function externalTarget(value: string, source: "conversation" | "page" = 
     return
   const scheme = /^([a-z][a-z\d+.-]*):/i.exec(value)?.[1].toLowerCase()
 
-  if (!scheme || denied.includes(scheme) || scheme.startsWith("opencode") || !URL.canParse(value)) return
+  if (!scheme || denied.includes(scheme) || scheme.startsWith("opencode") || scheme === PROTOCOL_SCHEME /* fork_change */ || !URL.canParse(value)) return
   const parsed = new URL(value)
 
   if (parsed.username || parsed.password) return

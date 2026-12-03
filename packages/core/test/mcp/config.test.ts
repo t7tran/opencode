@@ -309,7 +309,7 @@ describe("MCP startup", () => {
       const place = yield* (yield* world).open({ servers: { fixture: remote(server.url) } })
       yield* gate.started
       const flush = yield* place.mcpTool.flush.pipe(Effect.forkChild({ startImmediately: true }))
-      yield* TestClock.adjust("1999 millis")
+      yield* TestClock.adjust("29999 millis") // fork_change - the fork's startup window is 30 seconds
       expect(flush.pollUnsafe()).toBeUndefined()
       yield* TestClock.adjust("1 millis")
       yield* Fiber.join(flush)

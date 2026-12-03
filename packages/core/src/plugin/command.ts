@@ -6,6 +6,7 @@ import { Bus } from "../bus.js"
 import { Command } from "../command.js"
 import { Location } from "../location.js"
 import { Mcp } from "../mcp/index.js"
+import { rebrand } from "@opencode/util/fork/brand" // fork_change - renamed product and config file
 import PROMPT_INITIALIZE from "./command/initialize.txt"
 import PROMPT_REVIEW from "./command/review.txt"
 
@@ -28,7 +29,7 @@ export const Plugin = define({
     loaded.prompts = yield* mcp.prompts()
     yield* ctx.command.transform((editor) => {
       for (const [name, description, template] of [
-        ["init", "guided AGENTS.md setup", PROMPT_INITIALIZE],
+        ["init", "guided AGENTS.md setup", rebrand(PROMPT_INITIALIZE)], // fork_change - rebranded before the path is filled in
         ["review", "review changes [commit|branch|pr], defaults to uncommitted", PROMPT_REVIEW],
       ] as const) {
         editor.add({

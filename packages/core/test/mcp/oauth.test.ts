@@ -453,12 +453,14 @@ const signIns: ReadonlyArray<{
         const back = redirect()
         expect(server.state.registrations).toEqual([
           expect.objectContaining({
-            client_name: "opencode",
-            client_uri: "https://opencode.ai",
-            logo_uri: "https://opencode.ai/web-app-manifest-512x512.png",
+            // fork_change start
+            client_name: "GenixCode",
+            client_uri: "https://genixventures.com",
+            // fork_change end
             redirect_uris: [`http://127.0.0.1:${back.port}/callback`, `http://localhost:${back.port}/callback`],
           }),
         ])
+        expect(server.state.registrations[0]).not.toHaveProperty("logo_uri") // fork_change
         // Clerk's consent page rewrites 127.0.0.1 to localhost; the browser reaches the same listener.
         yield* Effect.promise(() => fetch(back, { headers: { host: `localhost:${back.port}` } }))
         yield* authorization.callback

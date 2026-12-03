@@ -115,6 +115,8 @@ import { ClientMcp } from "./context/client-mcp"
 import { PanelProvider, usePanel } from "./context/panel"
 import { SessionFrame } from "./component/session-frame"
 import { createTuiClipboard } from "./clipboard"
+import { PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change - renamed product
+import { lockActive } from "@opencode/util/fork/lock" // fork_change - /usage is hidden while locked
 
 const appGlobalBindingCommands = ["session.list", "session.new", "open.menu", "terminal.suspend"] as const
 
@@ -660,14 +662,14 @@ function App() {
     if (!terminalTitleEnabled()) return
 
     if (route.data.type === "home") {
-      setTerminalTitle(renderer, "OpenCode")
+      setTerminalTitle(renderer, PRODUCT_NAME) // fork_change - renamed product
       return
     }
 
     if (route.data.type === "session") {
       const title = session?.title
       if (!title || isFallbackTitle(title)) {
-        setTerminalTitle(renderer, "OpenCode")
+        setTerminalTitle(renderer, PRODUCT_NAME) // fork_change - renamed product
         return
       }
 
@@ -975,15 +977,22 @@ function App() {
           dialog.replace(() => <DialogAgent />)
         },
       },
-      {
-        name: "usage.show",
-        title: "View usage",
-        category: "Agent",
-        slash: { name: "usage" },
-        run: () => {
-          dialog.replace(() => <DialogUsage />)
-        },
-      },
+      // fork_change start - /usage reads OpenCode Console limits, and the lock removes that integration, so a locked
+      // build would only ever say "Sign in to OpenCode Console"
+      ...(lockActive()
+        ? []
+        : [
+            {
+              name: "usage.show",
+              title: "View usage",
+              category: "Agent",
+              slash: { name: "usage" },
+              run: () => {
+                dialog.replace(() => <DialogUsage />)
+              },
+            },
+          ]),
+      // fork_change end
       {
         name: "mcp.list",
         title: "MCP servers",

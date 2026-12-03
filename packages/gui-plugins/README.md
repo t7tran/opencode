@@ -612,6 +612,7 @@ import { Schema } from "effect"
 import { builtinMainContext } from "@opencode/plugin/gui/builtin"
 import type { Plugin } from "@opencode/plugin/gui/main"
 import { Pairing } from "./contract"
+import { CLI_NAME } from "@opencode/util/fork/brand" // fork_change - renamed binary
 import { createDispatch } from "./dispatch"
 import {
   createPairingMainState,
@@ -692,7 +693,7 @@ const setup: Plugin.MainSetup = (ctx) => {
 
     commands.set(attempt, controller)
     execFile(
-      cli.command[0] ?? "opencode",
+      cli.command[0] ?? CLI_NAME, // fork_change - renamed binary
       [...cli.command.slice(1), "service", ...effect.args],
       { signal: AbortSignal.any([ctx.signal, controller.signal]), timeout: effect.timeoutMs, windowsHide: true },
       (error, stdout, stderr) => {
@@ -748,9 +749,10 @@ import { Command, SettingsPage, type Plugin } from "@opencode/plugin/gui"
 import { onIdle } from "@opencode/plugin/gui/builtin"
 import { Pairing } from "./contract"
 import type definition from "./index"
+import { forkPairingEnabled } from "./fork-policy" // fork_change
 
 const setup: Plugin.Setup<typeof definition> = (ctx) => {
-  if (!ctx.desktop) return
+  if (!ctx.desktop || !forkPairingEnabled()) return // fork_change - pairing needs the public tunnel; see ./fork-policy.ts
   const layout = ctx.layout
   const servers = ctx.servers
   const pairing = ctx.use(Pairing)

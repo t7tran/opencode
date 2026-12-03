@@ -46,7 +46,7 @@ export function createDesktopNotify(
 
       const notification = new Notification(title, {
         body: description ?? "",
-        icon: "https://opencode.ai/favicon-96x96-v3.png",
+        icon: "./favicon-96x96-v3.png", // fork_change - the copy index.html already serves; never fetched from opencode.ai
         silent: true,
       })
 

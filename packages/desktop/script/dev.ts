@@ -17,9 +17,14 @@ import { constants, homedir, hostname, setPriority, tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { prepareDevElectron } from "./dev-electron"
-import { downloadCliToResources, windowsify } from "./utils"
+import { APP_DIRNAME, appId, CLI_NAME } from "@opencode/util/fork/brand" // fork_change - Genix identity and CLI name
 
-type ServerSource = { type: "build" } | { type: "download"; version: string }
+// fork_change start - `downloadCliToResources()` is deliberately gone from
+// ./utils (this fork never pulls a published CLI into the bundle; see the note
+// at the top of that file). The download source goes with it; building from
+// packages/cli is the only option.
+type ServerSource = { type: "build" }
+// fork_change end
 
 type DevOptions = { server: ServerSource; electron: string[] }
 
@@ -49,17 +54,20 @@ async function prepareDesktop() {
 function selectOptions(): DevOptions {
   const args = process.argv.slice(2)
   const build = args.indexOf("--build-server")
+  // fork_change start - --download-server is gone with the helper behind it. It
+  // is still accepted and rejected by name rather than silently falling through
+  // to a local build, which would quietly ignore the version asked for.
   const download = args.indexOf("--download-server")
 
-  if (build >= 0 && download >= 0) {
-    throw new Error("--build-server and --download-server cannot be used together")
+  if (download >= 0) {
+    throw new Error("--download-server is not supported in this fork; the CLI is always built from packages/cli")
   }
 
-  if (download >= 0 && !args[download + 1]) throw new Error("--download-server requires a version")
-  const consumed = new Set([build, download, download >= 0 ? download + 1 : -1])
+  const consumed = new Set([build])
+  // fork_change end
 
   return {
-    server: download >= 0 ? { type: "download", version: args[download + 1] } : { type: "build" },
+    server: { type: "build" }, // fork_change - the only source left
     electron: args.filter((_, index) => !consumed.has(index)),
   }
 }
@@ -67,22 +75,16 @@ function selectOptions(): DevOptions {
 async function prepareDevServer(source: ServerSource) {
   if (process.env.OPENCODE_DESKTOP_REUSE_SERVER !== "1") return prepareServer(source)
 
-  if (source.type === "download") {
-    return downloadCliToResources(source.version, windowsify("resources/opencode-cli-dev"))
-  }
-
   process.env.OPENCODE_DESKTOP_CLI_DEV = join(import.meta.dirname, "../../cli")
 }
 
-async function prepareServer(source: ServerSource) {
-  if (source.type === "download")
-    return downloadCliToResources(source.version, windowsify("resources/opencode-cli-dev"))
+async function prepareServer(_source: ServerSource) { // fork_change - source is always "build" now
   buildWebUi()
   process.env.OPENCODE_DESKTOP_CLI_DEV = join(import.meta.dirname, "../../cli")
 
   if (process.platform !== "win32") return
   process.env.OPENCODE_DESKTOP_WSL_CLI_BUILD = join(import.meta.dirname, "../../cli/script/build.ts")
-  process.env.OPENCODE_DESKTOP_WSL_CLI_OUTPUT = join(import.meta.dirname, "../resources/opencode-cli-wsl")
+  process.env.OPENCODE_DESKTOP_WSL_CLI_OUTPUT = join(import.meta.dirname, `../resources/${CLI_NAME}-wsl`) // fork_change - renamed bundled CLI
 }
 
 // The source CLI serves packages/app/dist only to paired devices, and nothing on the way to the
@@ -110,14 +112,14 @@ function buildWebUi() {
 
 function defaultDevUserData() {
   if (process.platform === "win32") {
-    return join(process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), "ai.opencode.desktop.dev")
+    return join(process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), appId("dev")) // fork_change - Genix dev profile
   }
 
   if (process.platform === "darwin") {
-    return join(homedir(), "Library", "Application Support", "ai.opencode.desktop.dev")
+    return join(homedir(), "Library", "Application Support", appId("dev")) // fork_change - Genix dev profile
   }
 
-  return join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "ai.opencode.desktop.dev")
+  return join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), appId("dev")) // fork_change - Genix dev profile
 }
 
 function isPidAlive(pid: number) {
@@ -215,7 +217,7 @@ function cloneLockedDevProfile() {
     }
   }
 
-  const isolatedServiceFile = join(sourceDir, "opencode", "service-local.json")
+  const isolatedServiceFile = join(sourceDir, APP_DIRNAME, "service-local.json") // fork_change - the isolated server lives under userData/genixcode
 
   if (hasLiveRegisteredService(isolatedServiceFile)) {
     process.env.XDG_STATE_HOME = sourceDir

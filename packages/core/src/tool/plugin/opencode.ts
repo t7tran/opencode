@@ -5,6 +5,7 @@ import type { Context } from "@opencode/plugin/effect/plugin"
 import type { SessionHooks } from "@opencode/plugin/effect/session"
 import { Model } from "@opencode/schema/model"
 import { AbsolutePath } from "@opencode/schema/schema"
+import { BRAND_SLUG, PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change - renamed tool namespace
 import { Session } from "@opencode/schema/session"
 import { FSUtil } from "@opencode/util/fs-util"
 import { Effect, Schema } from "effect"
@@ -106,9 +107,9 @@ export const Plugin = {
         if (!environment.local) return
         const text =
           "execute" in event.tools
-            ? "When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider using `execute` to call `tools.opencode.session.move` and make the worktree the session's working directory."
-            : "opencode_session_move" in event.tools
-              ? "When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider calling `opencode_session_move` to make the worktree the session's working directory."
+            ? `When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider using \`execute\` to call \`tools.${BRAND_SLUG}.session.move\` and make the worktree the session's working directory.` // fork_change
+            : `${BRAND_SLUG}_session_move` in event.tools // fork_change
+              ? `When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider calling \`${BRAND_SLUG}_session_move\` to make the worktree the session's working directory.` // fork_change
               : undefined
         if (text) event.system.push(SystemPart.make(text))
       })
@@ -118,9 +119,10 @@ export const Plugin = {
     yield* ctx.tool
       .transform((draft) => {
         draft.namespace({
-          name: "opencode",
-          description:
-            "Tools for managing OpenCode itself, such as working with sessions and worktrees, searching the available models, and reading MCP resources.",
+          // fork_change start - renamed tool namespace
+          name: BRAND_SLUG,
+          description: `Tools for managing ${PRODUCT_NAME} itself, such as working with sessions and worktrees, searching the available models, and reading MCP resources.`,
+          // fork_change end
         })
         draft.add({
           name: "rename",
@@ -128,7 +130,7 @@ export const Plugin = {
             "Rename a session, or omit sessionID to rename the current session. Use a short, specific title that summarizes the work being done.",
           input: RenameInput,
           output: RenameOutput,
-          options: { namespace: "opencode.session", codemode: true },
+          options: { namespace: `${BRAND_SLUG}.session`, codemode: true }, // fork_change
           execute: (input, context) => {
             const sessionID = input.sessionID ?? context.sessionID
             const title = input.title.trim()
@@ -151,7 +153,7 @@ export const Plugin = {
               "Move a session to another directory, or omit sessionID to move the current session. The current session moves at the next safe boundary; do not run destination-dependent tools in the same execute call.",
             input: MoveInput,
             output: MoveOutput,
-            options: { namespace: "opencode.session", codemode: { pinned: true } },
+            options: { namespace: `${BRAND_SLUG}.session`, codemode: { pinned: true } }, // fork_change
             execute: (input, context) =>
               Effect.gen(function* () {
                 const sessionID = input.sessionID ?? context.sessionID
@@ -189,7 +191,7 @@ export const Plugin = {
             description: "Create a named worktree. Returns its directory.",
             input: WorktreeCreateInput,
             output: Worktree.Info,
-            options: { namespace: "opencode", codemode: { pinned: true } },
+            options: { namespace: BRAND_SLUG, codemode: { pinned: true } }, // fork_change
             execute: (input) =>
               ctx.worktree.create({ projectID: ctx.location.project.id, name: input.name }).pipe(
                 Effect.map((output) => ({ output, content: `Created worktree in ${output.directory}.` })),
@@ -203,7 +205,7 @@ export const Plugin = {
             description: "List a repository's worktrees.",
             input: Schema.Struct({}),
             output: Schema.Struct({ worktrees: Worktree.List }),
-            options: { namespace: "opencode", codemode: { pinned: true, idempotent: true } },
+            options: { namespace: BRAND_SLUG, codemode: { pinned: true, idempotent: true } }, // fork_change
             execute: () =>
               ctx.worktree.list({ projectID: ctx.location.project.id }).pipe(
                 Effect.map((worktrees) => ({ output: { worktrees } })),
@@ -216,7 +218,7 @@ export const Plugin = {
               "Remove a worktree. The repository location selects configuration; directory identifies the worktree to remove.",
             input: WorktreeRemoveInput,
             output: WorktreeRemoveOutput,
-            options: { namespace: "opencode", codemode: { pinned: true }, permission: "edit" },
+            options: { namespace: BRAND_SLUG, codemode: { pinned: true }, permission: "edit" }, // fork_change
             execute: (input, context) =>
               Effect.gen(function* () {
                 // Removing a worktree deletes files, so it requires the same approval as editing them.
@@ -247,7 +249,7 @@ export const Plugin = {
             "Search the models available to use. Use this to turn a model name the user mentions into an exact reference for a tool that takes a model. Check your own provider first. Prefer the standard offering unless the user explicitly requests another tier. Use the listed pricing to compare costs when available; missing pricing does not mean free.",
           input: ModelsInput,
           output: ModelsOutput,
-          options: { namespace: "opencode", codemode: { idempotent: true } },
+          options: { namespace: BRAND_SLUG, codemode: { idempotent: true } }, // fork_change
           execute: (input, context) =>
             Effect.gen(function* () {
               const offset = input.offset ?? 0

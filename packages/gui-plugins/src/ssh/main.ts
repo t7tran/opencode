@@ -6,6 +6,7 @@ import type { Plugin } from "@opencode/plugin/gui/main"
 import { SshFailure } from "./command"
 import { Ssh, SshConfig } from "./contract"
 import { createSshController } from "./controller"
+import { CLI_NAME } from "@opencode/util/fork/brand" // fork_change - renamed binary
 
 const setup: Plugin.MainSetup = async (ctx) => {
   const cli = ctx.cli
@@ -31,7 +32,7 @@ const setup: Plugin.MainSetup = async (ctx) => {
     createSshController({
       version: cli.version,
       development: cli.development,
-      binary: cli.binary ?? cli.command[0] ?? "opencode",
+      binary: cli.binary ?? cli.command[0] ?? CLI_NAME, // fork_change - renamed binary
       command: cli.command,
       configs: saved.value,
       save: (configs) => Effect.try({ try: () => saved.set(configs), catch: SshFailure.from }),

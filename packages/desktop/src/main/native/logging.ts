@@ -29,6 +29,7 @@ import {
   type LoggingCommand,
   type LoggingEvent,
 } from "./logging-machine"
+import { APP_DIRNAME } from "@opencode/util/fork/brand" // fork_change
 
 const MAX_LOG_AGE_DAYS = 7
 
@@ -350,7 +351,11 @@ function manifest(path: Path.Path, netLogPath: string | undefined) {
 function serverLogRoots(path: Path.Path) {
   const xdgData = process.env.XDG_DATA_HOME || path.join(homedir(), ".local", "share")
 
-  return [...new Set([path.join(xdgData, "opencode", "log"), path.join(app.getPath("userData"), "opencode", "log")])]
+  // fork_change start - the sidecar writes to Global.Path.log, which is keyed
+  // on the fork's app directory name; a literal "opencode" here would collect
+  // nothing.
+  return [...new Set([path.join(xdgData, APP_DIRNAME, "log"), path.join(app.getPath("userData"), APP_DIRNAME, "log")])]
+  // fork_change end
 }
 
 type Entry = { name: string; path: string; offset: number } | { name: string; data: Uint8Array }

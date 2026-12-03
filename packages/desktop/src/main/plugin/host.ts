@@ -56,6 +56,7 @@ import {
   nativePluralCategory,
   onNativeTranslations,
 } from "../native/translations"
+import { rebrand } from "@opencode/util/fork/brand" // fork_change - plugin catalogs are copy too; see native/translations.ts
 import { SidecarCredentials } from "../service/sidecar-credentials"
 import type { Database } from "../storage/database"
 import type { StateStore } from "../storage/state"
@@ -876,7 +877,7 @@ export function createHost(input: {
       list,
       provide,
       t: (key: string, params?: Params) =>
-        formatNativeTemplate(selectCatalogMessages(following, instance)[key] ?? nativeMessage(key) ?? key, params),
+        formatNativeTemplate(rebrand(selectCatalogMessages(following, instance)[key] ?? nativeMessage(key) ?? key), params), // fork_change
       plural: (key: string, count: number, params?: Params) => {
         const category = nativePluralCategory(count)
         const messages = selectCatalogMessages(following, instance)
@@ -888,7 +889,7 @@ export function createHost(input: {
           nativeMessage(`${key}.other`) ??
           key
 
-        return formatNativeTemplate(template, { ...params, count })
+        return formatNativeTemplate(rebrand(template), { ...params, count }) // fork_change
       },
     }
 

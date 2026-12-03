@@ -69,6 +69,29 @@ export const McpHandler = HttpApiBuilder.group(Api, "server.mcp", (handlers) =>
           return yield* response(service.resourceCatalog())
         }),
       )
+      // fork_change start - names and descriptions only; input schemas stay server-side
+      .handle(
+        "mcp.tool.catalog",
+        Effect.fnUntraced(function* () {
+          const service = yield* Mcp.Service
+          return yield* response(
+            service.tools().pipe(
+              Effect.map((tools) =>
+                // Annotations arrive untyped from the server, so each hint is kept only when it has the expected type.
+                tools.map((tool) => ({
+                  server: tool.server,
+                  name: tool.name,
+                  title: tool.title ?? (typeof tool.annotations?.title === "string" ? tool.annotations.title : undefined),
+                  description: tool.description,
+                  readOnly: booleanHint(tool.annotations?.readOnlyHint),
+                  destructive: booleanHint(tool.annotations?.destructiveHint),
+                })),
+              ),
+            ),
+          )
+        }),
+      )
+      // fork_change end
       .handle(
         "mcp.clientToken",
         Effect.fnUntraced(function* (ctx) {
@@ -158,3 +181,9 @@ export const McpHandler = HttpApiBuilder.group(Api, "server.mcp", (handlers) =>
       )
   }),
 )
+
+// fork_change start - typed read of the untyped MCP tool annotations, for mcp.tool.catalog
+function booleanHint(value: unknown) {
+  return typeof value === "boolean" ? value : undefined
+}
+// fork_change end

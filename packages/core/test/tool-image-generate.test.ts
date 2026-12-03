@@ -589,7 +589,7 @@ describe("generate_image", () => {
             type: "tool-call",
             id: `models-${JSON.stringify(input)}`,
             name: "execute",
-            input: { code: `return await tools.opencode.models(${JSON.stringify(input)})` },
+            input: { code: `return await tools.genixcode.models(${JSON.stringify(input)})` }, // fork_change
           },
         }).pipe(
           Effect.map((result) =>

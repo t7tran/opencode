@@ -8,6 +8,7 @@ import { makeGlobalNode } from "@opencode/util/effect/app-node"
 import { Bus } from "../bus.js"
 import { KV } from "../kv.js"
 import { PushCrypto } from "./crypto.js"
+import { upstreamPushRelaysAllowed } from "@opencode/util/fork/relays" // fork_change - see the relay list below
 
 export interface Stored extends Schema.Schema.Type<typeof Stored> {}
 export const Stored = Schema.Struct({
@@ -127,7 +128,14 @@ const make = (options?: Options) =>
     const bus = yield* Bus.Service
     const lock = Semaphore.makeUnsafe(1)
     // Compared as origins, so an entry written with a trailing slash still matches.
-    const allowed = [...relays, ...(options?.relays ?? []).flatMap((relay) => URL.parse(relay)?.origin ?? [])]
+    // fork_change start - upstream's default relays are Anomaly's (`relays` above), so a Genix server would hand every
+    // notification to their infrastructure. Only relays the operator names (OPENCODE_EXPERIMENTAL_PUSH_RELAYS) count.
+    // See packages/util/src/fork/relays.ts and FORK.md § Remote access is off.
+    const allowed = [
+      ...(upstreamPushRelaysAllowed() ? relays : []),
+      ...(options?.relays ?? []).flatMap((relay) => URL.parse(relay)?.origin ?? []),
+    ]
+    // fork_change end
 
     const changed = bus.publish(Push.Event.Updated, {}, { global: true }).pipe(Effect.asVoid)
 
@@ -335,7 +343,7 @@ const make = (options?: Options) =>
       const now = yield* Clock.currentTimeMillis
       return {
         settings: yield* readSettings(now),
-        devices: yield* readDevices(now),
+        devices: (yield* readDevices(now)).filter((device) => validURL(device.callbackURL, allowed)), // fork_change - nothing goes to a relay that is no longer allowed
         sessions: yield* readSessionBells(now),
       }
     })

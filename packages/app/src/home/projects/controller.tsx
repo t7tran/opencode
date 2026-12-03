@@ -13,6 +13,7 @@ import { Persistence } from "@/runtime/persistence/schema"
 import type { HomeController } from "../model"
 import { createProjectActions } from "./actions"
 import type { HomeAutomationsEntry } from "./view"
+import { openForkSupport } from "@/fork/policy" // fork_change
 
 export type HomeProjectsUtility = { settings: () => void; help: () => void; automations?: HomeAutomationsEntry }
 
@@ -53,7 +54,8 @@ export function createHomeProjectsController(home: HomeController, options?: { a
 
   const utility: HomeProjectsUtility = {
     settings: openSettings,
-    help: () => platform.openExternal("https://opencode.ai/desktop-feedback"),
+    // fork_change - no upstream feedback page; see @/fork/policy
+    help: () => openForkSupport((url) => platform.openExternal(url)), // fork_change
   }
 
   if (options?.automations) utility.automations = options.automations

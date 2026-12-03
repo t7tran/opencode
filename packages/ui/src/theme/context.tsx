@@ -72,9 +72,19 @@ function knownThemes() {
   return known
 }
 
+// fork_change start - `oc-2` is the app's own bundled default theme, named after
+// the product rather than after a project of its own, so it follows the rename;
+// the third-party themes in the map below (Dracula, Nord, GitHub, Vercel, ...)
+// keep the names their authors gave them. Spelled out rather than imported from
+// PRODUCT_NAME in packages/util/src/fork/brand.ts because packages/ui depends on
+// no workspace package - the same reason logo.tsx and wordmark.tsx carry theirs
+// as literals. packages/app/src/fork/brand-literals.test.ts pins the two equal.
+const PRODUCT_NAME = "GenixCode"
+// fork_change end
+
 const names = new Map(
   Object.entries({
-    "oc-2": "OpenCode",
+    "oc-2": PRODUCT_NAME, // fork_change
     alabaster: "Alabaster",
     amoled: "AMOLED",
     aura: "Aura",
@@ -126,7 +136,7 @@ const names = new Map(
 
 // SAFETY: oc-2.json follows desktop-theme.schema.json; JSON modules only widen its colors to `string`, and
 // v2/resolve.test.ts resolves the same file as a DesktopTheme.
-const oc2Theme = oc2ThemeJson as DesktopTheme
+const oc2Theme = { ...(oc2ThemeJson as DesktopTheme), name: PRODUCT_NAME } // fork_change
 
 // Storage access throws where localStorage is missing or blocked; every caller treats that as no stored value.
 function read(key: string) {

@@ -6,6 +6,7 @@ on:
 
 jobs:
   check-standards:
+    if: github.repository == 'anomalyco/opencode' # fork_change - upstream's own triage rules; never on this fork's repo
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -174,6 +175,7 @@ jobs:
             console.log('PR meets all standards');
 
   check-compliance:
+    if: github.repository == 'anomalyco/opencode' # fork_change - upstream's own triage rules; never on this fork's repo
     runs-on: ubuntu-latest
     permissions:
       contents: read

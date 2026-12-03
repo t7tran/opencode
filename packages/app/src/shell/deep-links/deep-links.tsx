@@ -20,6 +20,8 @@ import {
 } from "./machine"
 import { promptPreview } from "./prompt-preview"
 import { findSession } from "./session"
+import { useNavigate } from "@solidjs/router" // fork_change
+import { routeOpenDeepLinks } from "@/fork/open-route" // fork_change
 
 /** Opens the `opencode://` links the desktop app receives, for as long as the shell lives. */
 export function useDeepLinks() {
@@ -30,6 +32,7 @@ export function useDeepLinks() {
   const dialog = useDialog()
   const language = useLanguage()
   const pluginServers = usePluginServers()
+  const navigate = useNavigate() // fork_change
 
   const own = createMemo(() => servers.list.find(ServerConnection.builtin))
 
@@ -152,7 +155,11 @@ export function useDeepLinks() {
     untrack(() => dispatch(event))
   })
 
-  const stop = platform.onDeepLinks?.((urls) => dispatch({ type: "links.received", urls }))
+  // fork_change start - genixcode://open links go to the /open route; the rest stay upstream's (FORK.md § Opening a folder from a link)
+  const stop = platform.onDeepLinks?.((urls) =>
+    dispatch({ type: "links.received", urls: routeOpenDeepLinks(urls, (route) => navigate(route)) }),
+  )
+  // fork_change end
 
   onCleanup(() => {
     lifecycle.abort()

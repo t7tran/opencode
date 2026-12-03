@@ -202,29 +202,29 @@ describe("MCP tools", () => {
       )
 
       const listed = JSON.parse(
-        (yield* run('return await tools.opencode.list_mcp_resources({ server: "fixture" })')).output?.output,
+        (yield* run('return await tools.genixcode.list_mcp_resources({ server: "fixture" })')).output?.output, // fork_change
       )
       expect(listed.resources).toEqual([{ server: "fixture", name: "Readme", uri: README.uri }])
       const read = yield* run(
-        'const resource = await tools.opencode.read_mcp_resource({ server: "fixture", uri: "docs://readme" }); return resource.contents[0].text',
+        'const resource = await tools.genixcode.read_mcp_resource({ server: "fixture", uri: "docs://readme" }); return resource.contents[0].text', // fork_change
       )
       expect(read.content).toEqual([
         text("hello"),
         { type: "file", uri: "data:image/png;base64,aGVsbG8=", mime: "image/png" },
       ])
-      expect(asked.at(-1)).toMatchObject({ action: "opencode_read_mcp_resource", resources: ["fixture:docs://readme"] })
+      expect(asked.at(-1)).toMatchObject({ action: "genixcode_read_mcp_resource", resources: ["fixture:docs://readme"] }) // fork_change
       const missing = yield* run(
-        'return await tools.opencode.read_mcp_resource({ server: "missing", uri: "docs://readme" })',
+        'return await tools.genixcode.read_mcp_resource({ server: "missing", uri: "docs://readme" })', // fork_change
       )
       expect(missing.output?.output).toContain("MCP server not found: missing")
 
       const events = JSON.parse(
-        (yield* run('return await tools.opencode.list_mcp_events({ server: "fixture" })')).output?.output,
+        (yield* run('return await tools.genixcode.list_mcp_events({ server: "fixture" })')).output?.output, // fork_change
       )
       expect(events).toEqual({ events: [{ server: "fixture", event: "job.finished", args: {}, data: {} }] })
       yield* place.mcp.disconnect("direct")
       expect(
-        (yield* run('return await tools.opencode.list_mcp_events({ server: "direct" })')).output?.output,
+        (yield* run('return await tools.genixcode.list_mcp_events({ server: "direct" })')).output?.output, // fork_change
       ).toContain('MCP server "direct" is not connected or sends no events')
     }),
   )

@@ -25,6 +25,7 @@ import {
   windowStateFile,
   type WindowState,
 } from "./window-state"
+import { PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change
 
 export type EarlyWindow = {
   readonly id: string
@@ -95,7 +96,7 @@ export function createEarlyWindow() {
     height: state.height,
     show: !deferReveal,
     autoHideMenuBar: true,
-    title: "OpenCode",
+    title: PRODUCT_NAME, // fork_change - was hardcoded "OpenCode"
     icon: path.join(icons, `icon.${process.platform === "win32" ? "ico" : "png"}`),
     backgroundColor: storedBackgroundColor(),
     ...platformFrame(tone(), zoom),

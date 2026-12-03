@@ -18,6 +18,7 @@ import { createModelPaint, modelPaintKey } from "./paint"
 import "@/settings/settings.css"
 import "@/shell/search-list.css"
 import "./manage.css"
+import { forkProviderLocked } from "@/fork/policy" // fork_change - see the identical gating in settings/providers/providers.tsx
 
 type ModelItem = ReturnType<ReturnType<typeof useLocal>["model"]["list"]>[number]
 
@@ -115,9 +116,13 @@ export const DialogManageModels: Component = () => {
           title={language.t("dialog.model.manage")}
           description={language.t("dialog.model.manage.description")}
         />
-        <Button variant="neutral" size="small" icon="plus" class="-me-0.5" onClick={handleConnectProvider}>
-          {language.t("command.provider.connect")}
-        </Button>
+        {/* fork_change start - no custom providers: the lock rejects every id but the locked one */}
+        <Show when={!forkProviderLocked()}>
+          <Button variant="neutral" size="small" icon="plus" class="-me-0.5" onClick={handleConnectProvider}>
+            {language.t("command.provider.connect")}
+          </Button>
+        </Show>
+        {/* fork_change end */}
       </DialogHeader>
       <DialogBody class="flex min-h-0 flex-1 flex-col">
         <div class="manage-models-search search-dialog-search">

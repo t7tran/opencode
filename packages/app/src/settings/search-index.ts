@@ -3,6 +3,7 @@ import type { useLanguage } from "@/runtime/i18n/language"
 import type { LocalProject } from "@/shell/state/layout"
 import { displayName } from "@opencode/ui/project-avatar"
 import { clientSettings, projectSettings, serverSettings } from "./search-catalog"
+import { forkSupportURL } from "@/fork/policy" // fork_change
 import { pageIcons, pageLabels } from "./pages"
 import type { SettingsSearchResult } from "./search-results"
 import type { SettingsPluginTab, SettingsHostView, SettingsServerTab, SettingsView } from "./surface"
@@ -93,6 +94,8 @@ export function settingsSearchIndex(input: {
     })
 
   clientSettings.forEach((entry) => {
+    if (entry.target === "settings-help-feedback" && !forkSupportURL()) return // fork_change - the link is hidden without a support URL
+
     if (entry.available === "desktop" && !input.desktop) return
 
     if (entry.available === "linux" && !input.linux) return

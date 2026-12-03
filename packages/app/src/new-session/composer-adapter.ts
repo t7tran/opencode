@@ -14,6 +14,8 @@ import { useTabs } from "@/shell/tabs/tabs"
 import { createWorktree } from "@/workspaces/create"
 import { showToast } from "@/shell/notifications/toast"
 import type { DraftMcpControls } from "./mcp"
+import { localSessionDirectory } from "@/fork/session-directory" // fork_change
+import { useWorkspaceLocation } from "@/workspaces/location" // fork_change
 import {
   createNewSessionStartState,
   isNewSessionStartActive,
@@ -91,6 +93,7 @@ export function createNewSessionComposerAdapter(props: {
   const server = useServer()
   const serverSDK = useServerSDK()
   const tabs = useTabs()
+  const location = useWorkspaceLocation() // fork_change
   const language = useLanguage()
   const model = createComposerModelSelection({ agent: () => local.agent.current() })
   const controls = createComposerControls({ model })
@@ -104,8 +107,10 @@ export function createNewSessionComposerAdapter(props: {
     submitted: props.submitted,
     start(selection, submission, message) {
       const projectDirectory = props.root()
+      const currentDirectory = location().directory // fork_change
+      const localDirectory = localSessionDirectory(currentDirectory, data.location.info({ directory: currentDirectory })?.project) // fork_change
       const worktree = props.worktree()
-      const directory = worktree === "main" ? projectDirectory : worktree
+      const directory = worktree === "main" ? localDirectory : worktree // fork_change - upstream: projectDirectory
       const sessionID = Session.ID.create()
       const settled = Promise.withResolvers<Started>()
 

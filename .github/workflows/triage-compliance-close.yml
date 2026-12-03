@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   close-non-compliant:
+    if: github.repository == 'anomalyco/opencode' # fork_change - upstream's own triage rules; never on this fork's repo
     runs-on: ubuntu-latest
     steps:
       - name: Close non-compliant issues and PRs after 72 hours

@@ -26,6 +26,7 @@ import { Location } from "./location.js"
 import { Mime } from "./mime.js"
 import { Session } from "./session.js"
 import { State } from "./state.js"
+import { PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change - renamed product
 
 export { Capability, Content, CreateInput, Event, ID, Info, Provider, ProviderID, UpdateInput }
 
@@ -224,7 +225,7 @@ const layer = Layer.effect(
       name: "Local",
       capabilities: ["static"],
       prompt:
-        "Artifacts are served as HTML by this OpenCode server. Only people who can reach this server can open them.",
+        `Artifacts are served as HTML by this ${PRODUCT_NAME} server. Only people who can reach this server can open them.`, // fork_change - renamed product
       create: (input) =>
         replaceDirectoryFiles(itemDir(input.id), input.files).pipe(Effect.as({ url: viewURL(input.id) })),
       read: (id) => readDirectoryFiles(itemDir(id)),

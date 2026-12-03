@@ -175,9 +175,13 @@ export function NewSessionWordmark(props: {
           props.ref(el)
         }}
         data-slot="wordmark-box"
-        class="relative mx-auto aspect-[234/42] w-4/5"
+        class={"relative mx-auto aspect-[246/42] w-4/5" /* fork_change - the genixcode mark is 246 wide */}
       >
-        <Show when={lodger}>
+        {/* fork_change start - the lodger, and the pin board and brick breaker it opens, draw upstream's opencode glyphs; show the genixcode mark instead */}
+        <Logo class="block size-full opacity-[0.16]" />
+        <Logo class="wordmark-shimmer absolute inset-0 size-full" />
+        {/* fork_change end */}
+        <Show when={lodger && false /* fork_change */}>
           <WordmarkLodger
             box={box}
             sound={props.sound ?? (() => false)}

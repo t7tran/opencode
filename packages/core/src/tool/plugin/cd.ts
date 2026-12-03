@@ -9,6 +9,7 @@ import { FileAccess } from "../../file-access.js"
 import { Flag } from "../../flag.js"
 import { Session } from "../../session.js"
 import { SessionCwd } from "../../session/cwd.js"
+import { PROJECT_CONFIG_DIRNAME } from "@opencode/util/fork/brand" // fork_change - renamed project dotdir
 
 export const Input = Schema.Struct({
   path: Schema.NullOr(Schema.String).annotate({
@@ -36,7 +37,7 @@ export const Plugin = {
           name: "cd",
           description: [
             "Change this session's working directory. Plain paths resolve in the current working directory's environment; use `local:/path` (or `null` to reset to the session default) to return to the server host, `gpu:/work/app` for a paired computer, or `wrk_…:/workspace` for a sandbox.",
-            "Takes effect from the next step (other tool calls in the same step keep the current working directory). Loads the new directory's AGENTS.md automatically; project .opencode/ plugins stay with the session's Location.",
+            `Takes effect from the next step (other tool calls in the same step keep the current working directory). Loads the new directory's AGENTS.md automatically; project ${PROJECT_CONFIG_DIRNAME}/ plugins stay with the session's Location.`, // fork_change - renamed project dotdir
           ].join(" "),
           input: Input,
           output: Output,
