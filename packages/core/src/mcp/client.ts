@@ -55,6 +55,7 @@ import { EventStreamRejectedError, EventStreamTerminatedError, reopen } from "./
 import { ConnectError, NeedsAuthError, SessionExpiredError, SkillMismatchError } from "./errors.js"
 import { mcpDomainRefusal } from "@opencode/util/fork/mcp-domains" // fork_change - MCP outbound domain allowlist
 import { gatewayMcpRequestInit } from "@opencode/util/fork/lock" // fork_change - managed key on the gateway's MCP
+import { PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change - MCP clientInfo names the fork
 
 export {
   ConnectError,
@@ -417,7 +418,8 @@ export const connect = Effect.fnUntraced(function* (options: ConnectOptions) {
     const context = yield* Effect.context()
     const runFork = Effect.runForkWith(context)
     const runPromise = Effect.runPromiseWith(context)
-    const client = new Client(options.clientInfo ?? { name: "opencode", version: "unknown" }, {
+    const client = new Client(options.clientInfo ?? { name: PRODUCT_NAME, version: "unknown" }, {
+      // fork_change - MCP clientInfo names the fork
       capabilities: {
         ...(elicitation ? { elicitation: { form: {}, url: {} } } : {}),
         // Legacy era only: roots are deprecated as of 2026-07-28 and modern servers cannot request them.

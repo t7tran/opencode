@@ -28,6 +28,7 @@ import { Shell } from "@opencode/core/shell"
 import { Job } from "@opencode/core/job"
 import { KV } from "@opencode/core/kv"
 import { Mcp } from "@opencode/core/mcp/index"
+import { PRODUCT_NAME } from "@opencode/util/fork/brand" // fork_change - MCP clientInfo names the fork
 import { Global } from "@opencode/util/global"
 import { FSUtil } from "@opencode/util/fs-util"
 import { InstructionDiscovery } from "@opencode/core/instruction-discovery"
@@ -211,7 +212,7 @@ function makeRoutes(
     Mcp.node.replace(
       Mcp.configured({
         clientInfo: {
-          name: "opencode",
+          name: PRODUCT_NAME, // fork_change - MCP servers attribute actions to this name
           version: options.app?.version ?? "unknown",
         },
       }),
